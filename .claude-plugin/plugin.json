@@ -1,0 +1,6 @@
+{
+  "name": "s4d",
+  "version": "0.1.0",
+  "description": "Bring Domain-Driven Design into OpenSpec projects: fork a base schema and bake in DDD templates + rule packs.",
+  "author": { "name": "MomoCow" }
+}
