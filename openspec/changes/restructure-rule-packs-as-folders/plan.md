@@ -24,15 +24,16 @@ exactly `CORE-1..13` + `NEST-1..10`, and `validate_rules.py` prints `ok`.
 
 ## Task 1: Split the core pack into `rules/core/`
 
+Group by concept, each file holding ≥2 related rules (no single-rule files).
+
 - [ ] **Step 1:** `mkdir -p assets/rules/core`.
-- [ ] **Step 2:** Move CORE rules verbatim into concept files: `entities.md`
-      (CORE-1), `value-objects.md` (CORE-2), `aggregates.md`
-      (CORE-3, CORE-4, CORE-9, CORE-10), `repositories.md` (CORE-5),
-      `events.md` (CORE-6), `dependencies.md` (CORE-7, CORE-13),
-      `language.md` (CORE-8), `services.md` (CORE-11), `operations.md` (CORE-12).
-      Copy each `### CORE-<n>:` block unchanged (Rule/Refines/Check lines intact).
+- [ ] **Step 2:** Move CORE rules verbatim into concept files: `model.md`
+      (CORE-1, CORE-2, CORE-11), `aggregates.md` (CORE-3, CORE-4, CORE-9,
+      CORE-10), `lifecycle.md` (CORE-5, CORE-6), `design.md` (CORE-7, CORE-8,
+      CORE-12, CORE-13). Copy each `### CORE-<n>:` block unchanged
+      (Rule/Refines/Check lines intact).
 - [ ] **Step 3:** Put the `<!-- Rule entry format -->` doc comment at the top of
-      `entities.md` (globs first alphabetically) so it stays before any rule.
+      `aggregates.md` (globs first alphabetically) so it stays before any rule.
 - [ ] **Step 4:** `git rm assets/rules/core.md`.
 - [ ] **Step 5:** `grep -rhoE '^### CORE-[0-9]+' assets/rules/core | sort -uV` →
       confirm exactly CORE-1..13, no dups.
@@ -42,7 +43,7 @@ exactly `CORE-1..13` + `NEST-1..10`, and `validate_rules.py` prints `ok`.
 - [ ] **Step 1:** `mkdir -p assets/rules/nestjs`.
 - [ ] **Step 2:** Move NEST rules verbatim: `aggregate.md` (NEST-1, NEST-7),
       `persistence.md` (NEST-2, NEST-3, NEST-4, NEST-5, NEST-9), `cqrs.md`
-      (NEST-8), `events.md` (NEST-6, NEST-10).
+      (NEST-6, NEST-8, NEST-10).
 - [ ] **Step 3:** `git rm -r assets/rules/frameworks` (removes `nestjs.md` and
       `frameworks/.gitkeep`).
 - [ ] **Step 4:** `grep -rhoE '^### NEST-[0-9]+' assets/rules/nestjs | sort -uV`

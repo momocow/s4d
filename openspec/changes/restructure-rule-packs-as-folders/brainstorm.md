@@ -55,11 +55,13 @@ plugin is young and this is a clean cut (no back-compat shim for `file:`).
 
 **D3 — Split existing content now (Option B), not just relocate.**
 Relocate AND split both packs along conceptual seams so the multi-file capability
-is exercised, not merely enabled. Proposed seams (final mapping fixed in specs):
-- `rules/core/`: entities, value-objects, aggregates, repositories, events,
-  services, language, and the supple-design qualities (CQS, standalone classes),
-  plus dependency inversion.
-- `rules/nestjs/`: aggregate, persistence, cqrs, events.
+is exercised, not merely enabled. Files are grouped so each holds a cohesive
+cluster of ≥2 related rules (no single-rule files). Final seams:
+- `rules/core/`: `model` (entities, value objects, domain services),
+  `aggregates` (root/invariants/reference-by-id/eventual-consistency),
+  `lifecycle` (repository, domain events), `design` (dependency inversion,
+  ubiquitous language, CQS, standalone classes).
+- `rules/nestjs/`: `aggregate`, `persistence`, `cqrs` (CQRS + events).
 Rationale: the request's intent is to make large packs manageable; core at 13
 rules is the concrete motivator, so demonstrate the split on real content.
 Trade-off: larger diff than a pure move, and a rule-to-file mapping must be

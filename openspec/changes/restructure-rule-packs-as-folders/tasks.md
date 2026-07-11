@@ -1,24 +1,20 @@
 ## 1. Split the core pack into `rules/core/`
 
-- [x] 1.1 Create `assets/rules/core/` and write `entities.md` (CORE-1) with the
-      leading `<!-- Rule entry format -->` doc comment moved to its top
-- [x] 1.2 Write `value-objects.md` (CORE-2)
-- [x] 1.3 Write `aggregates.md` (CORE-3, CORE-4, CORE-9, CORE-10)
-- [x] 1.4 Write `repositories.md` (CORE-5)
-- [x] 1.5 Write `events.md` (CORE-6)
-- [x] 1.6 Write `dependencies.md` (CORE-7, CORE-13)
-- [x] 1.7 Write `language.md` (CORE-8)
-- [x] 1.8 Write `services.md` (CORE-11)
-- [x] 1.9 Write `operations.md` (CORE-12)
-- [x] 1.10 Delete `assets/rules/core.md` and confirm CORE-1..13 all moved verbatim
+Files grouped by concept, each holding ≥2 related rules (no single-rule files).
+
+- [x] 1.1 Create `assets/rules/core/` and write `model.md` (CORE-1, CORE-2, CORE-11)
+- [x] 1.2 Write `aggregates.md` (CORE-3, CORE-4, CORE-9, CORE-10) with the leading
+      `<!-- Rule entry format -->` doc comment at its top
+- [x] 1.3 Write `lifecycle.md` (CORE-5, CORE-6)
+- [x] 1.4 Write `design.md` (CORE-7, CORE-8, CORE-12, CORE-13)
+- [x] 1.5 Delete `assets/rules/core.md` and confirm CORE-1..13 all moved verbatim
 
 ## 2. Split the nestjs pack into `rules/nestjs/`
 
 - [x] 2.1 Create `assets/rules/nestjs/` and write `aggregate.md` (NEST-1, NEST-7)
 - [x] 2.2 Write `persistence.md` (NEST-2, NEST-3, NEST-4, NEST-5, NEST-9)
-- [x] 2.3 Write `cqrs.md` (NEST-8)
-- [x] 2.4 Write `events.md` (NEST-6, NEST-10)
-- [x] 2.5 Delete `assets/rules/frameworks/` (incl. `nestjs.md` and `.gitkeep`)
+- [x] 2.3 Write `cqrs.md` (NEST-6, NEST-8, NEST-10)
+- [x] 2.4 Delete `assets/rules/frameworks/` (incl. `nestjs.md` and `.gitkeep`)
       and confirm NEST-1..10 all moved verbatim
 
 ## 3. Update the registry

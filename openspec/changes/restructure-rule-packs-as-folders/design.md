@@ -54,20 +54,27 @@ prefix matches pack id) operate on the union of a directory's files.
   Rejected — order is irrelevant for id-keyed rules, and a glob needs no
   maintenance as files are added.
 
-### D3: Split existing content now (Option B)
-- **Choice:** relocate AND split both packs by concept. Final file mapping:
-  - `rules/core/`: `entities.md` (CORE-1), `value-objects.md` (CORE-2),
-    `aggregates.md` (CORE-3, CORE-4, CORE-9, CORE-10), `repositories.md`
-    (CORE-5), `events.md` (CORE-6), `dependencies.md` (CORE-7, CORE-13),
-    `language.md` (CORE-8), `services.md` (CORE-11), `operations.md` (CORE-12).
-    The `<!-- Rule entry format -->` doc comment moves atop `entities.md`.
-  - `rules/nestjs/`: `aggregate.md` (NEST-1, NEST-7), `persistence.md`
-    (NEST-2, NEST-3, NEST-4, NEST-5, NEST-9), `cqrs.md` (NEST-8), `events.md`
-    (NEST-6, NEST-10).
+### D3: Split existing content now (Option B), grouped to avoid single-rule files
+- **Choice:** relocate AND split both packs by concept, consolidating so every
+  file holds a cohesive group of ≥2 related rules (no single-rule files). Final
+  file mapping:
+  - `rules/core/`: `model.md` (CORE-1, CORE-2, CORE-11),
+    `aggregates.md` (CORE-3, CORE-4, CORE-9, CORE-10),
+    `lifecycle.md` (CORE-5, CORE-6),
+    `design.md` (CORE-7, CORE-8, CORE-12, CORE-13).
+    The `<!-- Rule entry format -->` doc comment sits atop `aggregates.md`
+    (first read in sorted glob order).
+  - `rules/nestjs/`: `aggregate.md` (NEST-1, NEST-7),
+    `persistence.md` (NEST-2, NEST-3, NEST-4, NEST-5, NEST-9),
+    `cqrs.md` (NEST-6, NEST-8, NEST-10).
 - **Rationale:** the request's intent is manageability; core at 13 rules is the
-  motivator, so demonstrate the split on real content and leave a worked example.
-- **Alternative considered:** relocate only (`core/core.md`, `nestjs/nestjs.md`).
-  Rejected by the requester in favor of a real split.
+  motivator. Files are grouped by DDD concept and kept non-anemic — a rule file
+  should read as a coherent cluster, not a one-line stub.
+- **Alternatives considered:** (a) relocate only (`core/core.md`,
+  `nestjs/nestjs.md`) — rejected in favor of a real split. (b) per-file/per-concept
+  ID prefixes (one distinct prefix per file) — rejected; the flat `CORE-*`/`NEST-*`
+  pack prefixes are kept, so file boundaries carry no id-namespace meaning and
+  ids stay `CORE-1..13` / `NEST-1..10`.
 
 ### D4: `adopt-openspec` copies the whole pack directory
 - **Choice:** copy a selected pack's entire directory to
