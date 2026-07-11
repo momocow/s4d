@@ -1,9 +1,0 @@
-name: s4d
-version: 1
-description: A DDD practitioner running on top of OpenSpec
-artifacts:
-  - id: design
-    generates: design.md
-    description: Technical design decisions and implementation approach
-    template: design.md
-    requires: []
