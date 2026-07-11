@@ -1,4 +1,5 @@
-# assets/registry.yaml — framework pack registry. Adding a pack = new file + entry here.
+# assets/registry.yaml — framework pack registry. Adding a pack = new pack
+# directory under rules/ + an entry here (its `dir` naming that directory).
 packs:
   - id: nestjs
     label: "NestJS (TypeScript)"
@@ -6,4 +7,4 @@ packs:
     # NOTE: `requires` is not yet consumed anywhere (no dependency resolution
     # is wired up) — it's a placeholder for future pack-dependency support.
     requires: []
-    file: rules/frameworks/nestjs.md
+    dir: rules/nestjs
