@@ -1,3 +1,10 @@
+<!-- Rule entry format:
+### CORE-<n>: <title>
+- **Rule:** <normative statement using SHALL/MUST>
+- **Refines:** <rule-id | none>
+- **Check:** <optional cheap automated signal>
+-->
+
 ### CORE-3: Aggregate root is the sole entry point
 - **Rule:** External code MUST reference an aggregate only via its root; internal entities MUST NOT be referenced from outside the boundary.
 - **Refines:** none
