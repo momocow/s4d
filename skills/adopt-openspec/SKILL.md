@@ -19,8 +19,8 @@ via `${CLAUDE_PLUGIN_ROOT}`:
 
 ```
 ${CLAUDE_PLUGIN_ROOT}/assets/registry.yaml                      # framework pack registry
-${CLAUDE_PLUGIN_ROOT}/assets/rules/core.md                      # CORE-1..8, always applied
-${CLAUDE_PLUGIN_ROOT}/assets/rules/frameworks/<id>.md           # opt-in per-framework rules
+${CLAUDE_PLUGIN_ROOT}/assets/rules/core/*.md                    # CORE-* pack (folder), always applied
+${CLAUDE_PLUGIN_ROOT}/assets/rules/<id>/*.md                    # opt-in per-framework pack (folder)
 ${CLAUDE_PLUGIN_ROOT}/assets/templates/design.ddd.md            # marker-wrapped design fragment
 ${CLAUDE_PLUGIN_ROOT}/assets/templates/spec.ddd.md               # marker-wrapped spec fragment
 ${CLAUDE_PLUGIN_ROOT}/assets/instructions/design.snippet.md      # marker-wrapped instruction snippet
@@ -161,19 +161,19 @@ injection, and add it to the run report (Step 6) as skipped with the reason
 
 1. **Validate the source packs first**: run
    `python3 ${CLAUDE_PLUGIN_ROOT}/assets/validate_rules.py`. This checks the
-   plugin's own rule library (unique ids across `core.md` + all registry
-   pack files, every `Refines:` target resolves, every registry `file` exists
-   and its ids match the pack's expected id-namespace prefix) — it must print
-   `ok` before you copy anything. If it reports `violation: ...` lines, STOP
-   and report the violations; do not copy inconsistent rule packs into the
+   plugin's own rule library (unique ids across `rules/core/` + all registry
+   pack directories, every `Refines:` target resolves, every registry `dir`
+   exists and its ids match the pack's expected id-namespace prefix) — it must
+   print `ok` before you copy anything. If it reports `violation: ...` lines,
+   STOP and report the violations; do not copy inconsistent rule packs into the
    adopter repo.
-2. **Copy**, overwriting any existing copy (this is what makes rule-pack
-   refresh idempotent):
-   - `${CLAUDE_PLUGIN_ROOT}/assets/rules/core.md` →
-     `openspec/schemas/<name>/rules/core.md` (always)
-   - for each selected framework pack id, its `file` from
-     `assets/registry.yaml` (e.g. `rules/frameworks/nestjs.md`) →
-     `openspec/schemas/<name>/rules/frameworks/<id>.md`
+2. **Copy** each pack's whole directory, overwriting any existing copy (this is
+   what makes rule-pack refresh idempotent):
+   - `${CLAUDE_PLUGIN_ROOT}/assets/rules/core/` →
+     `openspec/schemas/<name>/rules/core/` (all its `.md` files; always)
+   - for each selected framework pack id, its `dir` from
+     `assets/registry.yaml` (e.g. `rules/nestjs`) →
+     `openspec/schemas/<name>/rules/<id>/` (all its `.md` files)
 
 Note the scope of "idempotent" here: re-running adds newly selected packs and
 refreshes existing copies to match the plugin's current pack content. It does
