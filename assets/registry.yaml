@@ -1,0 +1,9 @@
+# assets/registry.yaml — framework pack registry. Adding a pack = new file + entry here.
+packs:
+  - id: nestjs
+    label: "NestJS (TypeScript)"
+    language: typescript
+    # NOTE: `requires` is not yet consumed anywhere (no dependency resolution
+    # is wired up) — it's a placeholder for future pack-dependency support.
+    requires: []
+    file: rules/frameworks/nestjs.md

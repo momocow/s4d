@@ -49,6 +49,51 @@ openspec/
 CLAUDE.md                     # workflow-routing guidance for AI agents
 ```
 
+## The `s4d` plugin
+
+This repo also ships **`s4d`**, a Claude Code plugin (`.claude-plugin/plugin.json`) that
+brings the DDD layer to *any* OpenSpec project — not just this one. Rather than defining
+its own rigid schema, it **forks the adopter's chosen base schema** and bakes a DDD layer
+into the fork:
+
+- DDD-flavored sections injected into the `design`/`spec` templates (Ubiquitous Language,
+  Bounded Contexts, Aggregates, Entities & Value Objects, Domain Events, Repositories).
+- Rule-injection snippets added to the `design`/`specs`/`apply`/`verify` instructions.
+- Copied rule packs under the forked schema's `rules/`: a mandatory **`core`** pack
+  (`CORE-1`…`CORE-8` — entity identity, value-object immutability, aggregate boundaries,
+  repositories, domain events, framework-free domain layer, ubiquitous language) plus
+  opt-in **framework packs** (currently `nestjs`, `NEST-1`…`NEST-6`) selected from
+  `assets/registry.yaml`.
+
+All of this is delivered through one skill:
+
+### Running the skill
+
+In a Claude Code session inside an OpenSpec project, invoke:
+
+```
+s4d:adopt-openspec
+```
+
+(or trigger phrases like *"adopt s4d"*, *"add DDD to openspec"*, *"set up DDD schema"*).
+The skill (`skills/adopt-openspec/SKILL.md`) will:
+
+1. Ask which existing OpenSpec schema to fork as the base, and which framework packs to
+   apply (`core` is always included).
+2. Fork that schema (`openspec schema fork <base> <name>`) — skipped on re-runs so
+   already-injected content is never wiped.
+3. Inject the DDD template/instruction fragments into the fork's `design`/`specs`/`apply`/
+   `verify` artifacts, wherever they exist (marker-region based, so re-running only
+   refreshes s4d-managed content).
+4. Validate the plugin's own rule library (`assets/validate_rules.py`) before copying the
+   `core` + selected framework rule packs into the fork's `rules/`.
+5. Point `openspec/config.yaml` at the new forked schema and run
+   `openspec schema validate <name>`, reporting the result — validation is **advisory**:
+   failures are surfaced to the adopter rather than silently reverted.
+
+It is safe to re-run at any time (e.g. to add a newly selected framework pack, or to
+refresh after this plugin's own rule packs change).
+
 ## Status
 
 **Experimental.** S4D is an early scaffold: the SDD workflow is wired up and the NestJS reference implementation is the next frontier. Expect the process, the schema, and the domain model to move.

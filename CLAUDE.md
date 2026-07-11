@@ -8,6 +8,56 @@ Guidance for Claude Code when working in this repository.
 
 When application code is added, expand this file with its tech stack, build/test commands, and conventions.
 
+## The `s4d` plugin
+
+This repo also *is* a Claude Code plugin named **`s4d`** (`.claude-plugin/plugin.json`).
+Its job: bring a DDD layer into **any** OpenSpec project by forking that project's chosen
+base schema and baking DDD templates + rule packs into the fork, rather than imposing a
+new schema of its own.
+
+- **Skill:** `skills/adopt-openspec/SKILL.md`, invoked as `s4d:adopt-openspec` (triggers:
+  "adopt s4d", "add DDD to openspec", "set up DDD schema"). Safe to re-run — re-running
+  only refreshes s4d-managed marker regions and rule-pack files and adds newly selected
+  packs; it never touches content outside its markers or the adopter's own artifacts.
+- **Assets (source material the skill copies from, resolved via `${CLAUDE_PLUGIN_ROOT}`):**
+  - `assets/registry.yaml` — the framework pack registry (id/label/language/requires/file).
+  - `assets/rules/core.md` — the mandatory `CORE-1`…`CORE-8` rule pack, always applied.
+  - `assets/rules/frameworks/<id>.md` — opt-in per-framework rule packs (currently
+    `nestjs`, `NEST-1`…`NEST-6`).
+  - `assets/templates/design.ddd.md`, `assets/templates/spec.ddd.md` — marker-wrapped DDD
+    template fragments injected into the fork's `design`/`specs` templates.
+  - `assets/instructions/{design,specs,apply,verify}.snippet.md` — marker-wrapped
+    instruction snippets injected into the fork's `schema.yaml` instruction fields.
+  - `assets/validate_rules.py` — pre-copy sanity check (unique rule ids across `core.md` +
+    every registered pack, every `Refines:` target resolves, every registry `file` exists
+    and its ids match the pack's expected id-namespace prefix). Must print `ok` before the
+    skill copies any rule pack into an adopter repo.
+- **Verification is advisory:** the skill finishes by running
+  `openspec schema validate <name>` and reporting the result verbatim, but does not revert
+  `openspec/config.yaml` on failure — it surfaces the failure and lets the adopter decide.
+
+### How to add a new framework pack
+
+1. Write the pack's rule file at `assets/rules/frameworks/<name>.md`, one `### <PREFIX>-<n>: <title>`
+   entry per rule (see `assets/rules/frameworks/nestjs.md` for the format: `- **Rule:**`,
+   `- **Refines:** <existing-id | none>`, optional `- **Check:**`). The id prefix must be
+   the pack's `id` (from the registry entry below), uppercased, non-alphanumeric chars
+   stripped, first 4 characters — e.g. pack id `nestjs` → prefix `NEST`, so every id in
+   the file must read `NEST-<n>`.
+2. Add a matching entry to `assets/registry.yaml` under `packs:`:
+   ```yaml
+   - id: <name>
+     label: "<Human label (language)>"
+     language: <language>
+     requires: []
+     file: rules/frameworks/<name>.md
+   ```
+3. Run `python3 assets/validate_rules.py` to confirm ids/refines are valid. It must print
+   `ok`; any `violation: ...` line (duplicate id, unresolved `Refines:` target, missing
+   registry `file`, or an id that doesn't match the derived prefix) must be fixed before
+   the pack is usable — the `adopt-openspec` skill runs this same check before copying any
+   rule pack into an adopter repo, and stops if it fails.
+
 ## Commits
 
 This repo uses **[gitmoji](https://gitmoji.dev/)**, not Conventional Commits — every commit subject starts with a single emoji signalling intent (e.g. `✨ Add order flow`), with no `feat:`/`fix:` prefix. See the `gitmoji-commit` skill (`.claude/skills/gitmoji-commit/`) for the format and full emoji list.
