@@ -19,7 +19,7 @@ via `${CLAUDE_PLUGIN_ROOT}`:
 
 ```
 ${CLAUDE_PLUGIN_ROOT}/assets/registry.yaml                      # framework pack registry
-${CLAUDE_PLUGIN_ROOT}/assets/rules/core/*.md                    # CORE-* pack (folder), always applied
+${CLAUDE_PLUGIN_ROOT}/assets/rules/core/*.md                    # core pack (folder, concept-prefixed ids), always applied
 ${CLAUDE_PLUGIN_ROOT}/assets/rules/<id>/*.md                    # opt-in per-framework pack (folder)
 ${CLAUDE_PLUGIN_ROOT}/assets/templates/design.ddd.md            # marker-wrapped design fragment
 ${CLAUDE_PLUGIN_ROOT}/assets/templates/spec.ddd.md               # marker-wrapped spec fragment
@@ -163,7 +163,7 @@ injection, and add it to the run report (Step 6) as skipped with the reason
    `python3 ${CLAUDE_PLUGIN_ROOT}/assets/validate_rules.py`. This checks the
    plugin's own rule library (unique ids across `rules/core/` + all registry
    pack directories, every `Refines:` target resolves, every registry `dir`
-   exists and its ids match the pack's expected id-namespace prefix) — it must
+   exists, core ids are bare and framework-pack ids are namespaced `<PACK>:…`) — it must
    print `ok` before you copy anything. If it reports `violation: ...` lines,
    STOP and report the violations; do not copy inconsistent rule packs into the
    adopter repo.
