@@ -25,6 +25,12 @@
 - **Refines:** VO-2
 - **Source:** Value-object persistence — Vernon, *Implementing DDD* ch.6 (mapping value objects to columns); Fowler, PoEAA "Embedded Value"
 
+### NEST:VO-2: Value objects self-validate in the constructor, not via class-validator
+- **Rule:** A value object MUST validate its inputs in its own constructor, throwing domain errors, and MUST NOT rely on `class-validator` (or similar decorator-based) annotations; `class-validator` belongs on boundary DTOs.
+- **Refines:** VO-3
+- **Check:** a `class-validator` import or decorator on a value object under `domain/` → warn
+- **Source:** Self-validating value object — Evans, *DDD* ch.5 "Value Objects"; Vernon, *Implementing DDD* ch.6; boundary validation via NestJS `ValidationPipe`
+
 ### NEST:DI-1: Provider tokens for ports
 - **Rule:** Repository/service ports MUST be wired via injection tokens, not concrete classes.
 - **Refines:** none
