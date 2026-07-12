@@ -31,7 +31,7 @@
 - **Source:** NestJS custom providers / injection tokens (docs.nestjs.com/fundamentals/custom-providers)
 
 ### NEST:UOW-1: Unit of Work brackets state-changing use-cases
-- **Rule:** A command handler that changes state MUST perform load → mutate → save → dispatch inside a single unit-of-work scope; the unit of work SHALL be a domain-layer port with framework-specific adapters (a transactional adapter and a pass-through adapter).
+- **Rule:** A command handler that changes state MUST perform load → mutate → save within a single unit-of-work scope, so the aggregate's changes (and any staged outbox rows) commit atomically; the unit of work SHALL be a domain-layer port with framework-specific adapters (a transactional adapter and a pass-through adapter). Event dispatch happens *after* the unit of work commits (see EVT-3 / NEST:EVT-1), never inside the scope.
 - **Refines:** AGG-5
 - **Check:** a state-changing command handler that invokes a repository mutation outside a unit-of-work scope → warn
 - **Source:** Unit of Work — Fowler, PoEAA "Unit of Work"
