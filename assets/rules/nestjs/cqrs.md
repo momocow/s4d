@@ -4,6 +4,12 @@
 - **Check:** a query handler or read-side port that returns a domain aggregate/entity, or constructs a write-model entity to source default values → warn
 - **Source:** CQRS — Fowler, "CQRS"; Greg Young; NestJS CQRS module (docs.nestjs.com/recipes/cqrs)
 
+### NEST:CQRS-2: Command handlers return void or an identity
+- **Rule:** A CQRS command handler (`@CommandHandler` / `ICommandHandler.execute`) SHOULD return `void` or at most the generated identity of a created aggregate; it MUST NOT return domain aggregates, entities, or read-model data — callers obtain state through the query side.
+- **Refines:** CQS-2
+- **Check:** a `@CommandHandler`'s `execute` returning a domain aggregate/entity or a read-model DTO → warn
+- **Source:** Strict CQRS — Greg Young; Fowler, "CQRS"; NestJS CQRS `ICommandHandler` (docs.nestjs.com/recipes/cqrs)
+
 ### NEST:EVT-1: Domain events via post-commit dispatch
 - **Rule:** Domain events SHALL be recorded on the aggregate (e.g. via `apply()`) and persisted before publication (`save()` precedes dispatch); dispatch MUST occur only after the surrounding transaction commits, via an outbox or an after-commit hook, never mid-transaction.
 - **Refines:** EVT-3
