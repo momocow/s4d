@@ -2,12 +2,12 @@
 - **Rule:** Domain model classes MUST NOT carry NestJS/ORM decorators; persistence mapping lives in infrastructure.
 - **Refines:** DEP-1
 - **Check:** a domain query predicate (e.g. an "active"/window/lookup filter) defined as a static method on an ORM model class → warn
-- **Source:** Separate persistence model from domain model — Vernon, *Implementing DDD* (Repositories); Fowler, PoEAA "Data Mapper"
+- **Source:** Separate persistence model from domain model — Vernon, *Implementing DDD* ch.12 "Repositories"; Fowler, PoEAA "Data Mapper"
 
 ### NEST:PERS-2: Aggregate state crosses the boundary as serialized data
 - **Rule:** Aggregate state MUST cross the persistence boundary as plain serialized data (e.g. a `toJSON()` projection), never as ORM model instances, and aggregates MUST be reconstituted through infrastructure rather than hydrated ORM rows entering the domain.
 - **Refines:** DEP-1
-- **Source:** Data Mapper / persistence model — Fowler, PoEAA "Data Mapper"; Vernon, *Implementing DDD* (Repositories)
+- **Source:** Data Mapper / persistence model — Fowler, PoEAA "Data Mapper"; Vernon, *Implementing DDD* ch.12 "Repositories"
 
 ### NEST:REPO-1: Repository port + adapter
 - **Rule:** Repositories SHALL be defined as domain-layer interfaces (ports) and implemented as `@Injectable()` adapters; ORM repository types MUST NOT appear in the domain.

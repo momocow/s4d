@@ -13,4 +13,4 @@
 ### NEST:EVT-2: Event-driven cross-aggregate orchestration
 - **Rule:** Bounded contexts MUST integrate through published domain events only (exposed via the context's public boundary), never by importing another context's aggregates or repositories; cross-aggregate workflows MUST be chained as event → saga → follow-up command, with each command mutating a single aggregate. Sagas MUST translate events into commands and MUST NOT mutate aggregates directly.
 - **Refines:** AGG-7
-- **Source:** Sagas / process managers — Vernon, *Implementing DDD* ch.9; NestJS CQRS Sagas (docs.nestjs.com/recipes/cqrs)
+- **Source:** Event-driven long-running processes / sagas — Vernon, *Implementing DDD* ch.13 "Integrating Bounded Contexts"; NestJS CQRS Sagas (docs.nestjs.com/recipes/cqrs)
