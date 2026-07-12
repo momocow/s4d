@@ -1,8 +1,8 @@
 ### DEP-1: Domain layer free of framework/infra deps
-- **Rule:** The domain layer MUST NOT import framework or infrastructure packages (dependency inversion).
+- **Rule:** The domain layer MUST NOT import framework or infrastructure packages (dependency inversion). A framework-agnostic domain-modeling kernel (a Shared Kernel of tactical DDD primitives — `Entity`/`ValueObject`/`Aggregate`/port interfaces) is NOT an infrastructure dependency; the prohibition is on framework, persistence, and transport packages.
 - **Refines:** none
-- **Check:** domain-layer file importing a framework/infra package → warn
-- **Source:** Evans, *DDD* ch.4 "Isolating the Domain / Layered Architecture"; Cockburn "Ports & Adapters"; Dependency Inversion Principle (Martin)
+- **Check:** domain-layer file importing a framework/infra/persistence/transport package (a domain-modeling kernel is allowlisted) → warn
+- **Source:** Evans, *DDD* ch.4 "Isolating the Domain / Layered Architecture"; Shared Kernel (*DDD* ch.14); Cockburn "Ports & Adapters"; Dependency Inversion Principle (Martin)
 
 ### DEP-2: Standalone domain classes
 - **Rule:** Domain classes SHOULD minimize conceptual coupling to other domain types, depending only on the concepts essential to their responsibility, so each can be understood largely in isolation.
