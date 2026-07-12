@@ -10,6 +10,12 @@
 - **Check:** a domain class whose distinct domain-type dependency count (efferent coupling) falls in the top decile across the domain → warn (relative outlier, not an absolute limit)
 - **Source:** Evans "Standalone Classes" supple-design pattern (*DDD* ch.10)
 
+### ACL-1: Foreign models enter the domain only through an anti-corruption layer
+- **Rule:** When a bounded context depends on another context's model — its types, events, or API — it MUST access that model only through an anti-corruption layer that translates the foreign model into local terms; foreign types MUST NOT appear in the consuming context's domain.
+- **Refines:** none
+- **Check:** a domain-layer file referencing another bounded context's types (model, events, or client) → warn
+- **Source:** Evans "Anticorruption Layer" (*DDD* ch.14, Context Mapping); Vernon, *Implementing DDD* ch.13 "Integrating Bounded Contexts"
+
 ### LANG-1: Identifiers match the ubiquitous language
 - **Rule:** Code identifiers MUST match the Ubiquitous Language of their bounded context.
 - **Refines:** none

@@ -33,3 +33,9 @@
 - **Refines:** EVT-4
 - **Check:** an integration event dispatched via the CQRS `EventBus` / `AggregateRoot.apply` rather than an outbox or broker relay → warn
 - **Source:** Transactional Outbox — microservices.io "Transactional Outbox"; MS Learn ".NET microservices" (integration events are asynchronous)
+
+### NEST:ACL-1: Consume foreign integration events through an anti-corruption layer
+- **Rule:** A context consuming another context's integration events MUST translate them into its own vocabulary (normally a command) at a boundary adapter; the foreign integration-event type MUST NOT propagate into the context's sagas, handlers, or domain.
+- **Refines:** ACL-1
+- **Check:** a saga, handler, or domain file referencing another bounded context's integration-event type → warn
+- **Source:** Evans "Anticorruption Layer" (*DDD* ch.14); Vernon, *Implementing DDD* ch.13 "Integrating Bounded Contexts"; inbound ACL adapter over the NestJS transport
