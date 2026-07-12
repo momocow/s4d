@@ -1,7 +1,12 @@
 # ddd-conformance-verify Specification
 
 ## Purpose
-TBD - created by archiving change s4d-openspec-adopt-plugin. Update Purpose after archive.
+The advisory DDD conformance layer the skill injects into a forked schema's
+`verify` step: a checklist that reflects the active rule packs, plus cheap
+automated warnings for common violations (e.g. a domain file importing a
+framework/infra package, a value object exposing a setter). It is advisory —
+warnings surface issues without blocking — and degrades gracefully when the base
+schema has no `verify` artifact.
 ## Requirements
 ### Requirement: Advisory conformance section
 

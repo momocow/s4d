@@ -1,7 +1,12 @@
 # adoption-skill Specification
 
 ## Purpose
-TBD - created by archiving change s4d-openspec-adopt-plugin. Update Purpose after archive.
+The `adopt-openspec` skill brings the s4d DDD layer into any OpenSpec project by
+forking the project's chosen base schema and baking the DDD layer into the fork —
+DDD template sections, selected rule packs, and rule-injection instruction
+snippets — then activating the forked schema. It resolves artifacts by id from
+the forked `schema.yaml`, is safe to re-run (idempotent within s4d-managed marker
+regions and rule-pack files), and treats final schema validation as advisory.
 ## Requirements
 ### Requirement: Adoption inputs
 

@@ -1,7 +1,12 @@
 # ddd-rule-packs Specification
 
 ## Purpose
-TBD - created by archiving change s4d-openspec-adopt-plugin. Update Purpose after archive.
+The DDD rule-pack library the plugin ships: an always-on `core` pack of atomic,
+concept-prefixed rules and opt-in per-framework packs whose rules are pack-
+namespaced and may refine core rules. This capability defines how packs are
+stored (a directory of `.md` files per pack), identified (bare `<CONCEPT>-<n>`
+for core, `<PACK>:<CONCEPT>-<n>` for framework packs), registered, and baked into
+an adopter repo.
 ## Requirements
 ### Requirement: Core rule pack
 

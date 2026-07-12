@@ -1,7 +1,11 @@
 # ddd-artifact-templates Specification
 
 ## Purpose
-TBD - created by archiving change s4d-openspec-adopt-plugin. Update Purpose after archive.
+The DDD template fragments the `adopt-openspec` skill injects into a forked
+schema's `design` and `spec` templates so DDD artifacts prompt for the right
+content (bounded contexts, aggregates, invariants, ubiquitous language) while
+preserving the base OpenSpec format. Fragments are wrapped in s4d-managed marker
+regions so re-injection is idempotent (no duplicate regions).
 ## Requirements
 ### Requirement: DDD design sections
 
