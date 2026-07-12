@@ -17,6 +17,19 @@
 - **Source:** Transactional Outbox — microservices.io "Transactional Outbox"; Vernon, *Implementing DDD* ch.8
 
 ### NEST:EVT-2: Event-driven cross-aggregate orchestration
-- **Rule:** Bounded contexts MUST integrate through published domain events only (exposed via the context's public boundary), never by importing another context's aggregates or repositories; cross-aggregate workflows MUST be chained as event → saga → follow-up command, with each command mutating a single aggregate. Sagas MUST translate events into commands and MUST NOT mutate aggregates directly.
+- **Rule:** Bounded contexts MUST integrate through each context's published integration events (its public event contract), never by importing another context's aggregates, repositories, or internal domain events; cross-aggregate workflows MUST be chained as event → saga → follow-up command, with each command mutating a single aggregate. Sagas MUST translate events into commands and MUST NOT mutate aggregates directly.
 - **Refines:** AGG-7
+- **Check:** a saga or handler importing another bounded context's internal domain event (`domain/*.event`), aggregate, or repository → warn
 - **Source:** Event-driven long-running processes / sagas — Vernon, *Implementing DDD* ch.13 "Integrating Bounded Contexts"; NestJS CQRS Sagas (docs.nestjs.com/recipes/cqrs)
+
+### NEST:EVT-3: Translate domain events to integration events at the boundary
+- **Rule:** A context MUST NOT publish its internal domain events across its boundary; a boundary handler SHALL translate a domain event into a versioned integration event (a flat, serializable contract) that other contexts subscribe to.
+- **Refines:** EVT-4
+- **Check:** a raw domain-event class emitted onto an outward transport (broker / `ClientProxy.emit`) instead of a translated integration event → warn
+- **Source:** Integration events — Vernon, *Implementing DDD* ch.13 "Integrating Bounded Contexts"; MS Learn ".NET microservices: Domain events" (translate domain → integration events)
+
+### NEST:EVT-4: Integration events off the in-process domain-event bus
+- **Rule:** Integration events MUST NOT be published on the in-process domain-event bus (`@nestjs/cqrs` `EventBus`); they MUST travel on a durable, asynchronous channel dispatched after the transaction commits — a transactional outbox drained to a broker, or an equivalent in-process post-commit relay.
+- **Refines:** EVT-4
+- **Check:** an integration event dispatched via the CQRS `EventBus` / `AggregateRoot.apply` rather than an outbox or broker relay → warn
+- **Source:** Transactional Outbox — microservices.io "Transactional Outbox"; MS Learn ".NET microservices" (integration events are asynchronous)
