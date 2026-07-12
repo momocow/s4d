@@ -6,50 +6,55 @@ TBD - created by archiving change s4d-openspec-adopt-plugin. Update Purpose afte
 ### Requirement: Core rule pack
 
 The plugin SHALL ship an always-on `core` rule pack stored as a directory
-(`assets/rules/core/`) of one or more `.md` files whose rules carry stable
-`CORE-<n>` identifiers and MUST cover, at minimum: entity equality by identity
-(CORE-1), value objects immutable/ID-less with structural equality (CORE-2),
-aggregate root as sole entry point (CORE-3), invariants enforced inside the
-aggregate boundary with one aggregate per transaction (CORE-4), one repository
-per aggregate root returning fully hydrated aggregates (CORE-5), past-tense
-domain events dispatched post-persistence (CORE-6), domain layer free of
-framework/infrastructure dependencies (CORE-7), and ubiquitous language
-reflected in code (CORE-8). The pack's rules MAY be split across multiple `.md`
-files in the directory; rule ids MUST be unique across the whole directory.
+(`assets/rules/core/`) of one or more `.md` files. Core rules carry stable,
+bare **concept-prefixed** identifiers of the form `<CONCEPT>-<n>` (e.g.
+`ENT-1`, `VO-3`, `AGG-5`), and each rule SHALL state a single normative clause
+so any clause can be refined independently. The pack MUST cover, at minimum:
+entity identity and construction validity (`ENT`), value-object semantics —
+no identity, immutable, validate-on-construction, structural equality (`VO`),
+aggregate boundary and consistency including one-aggregate-per-transaction and
+reference-by-identity (`AGG`), repositories — one per aggregate root returning
+hydrated aggregates, and the dependency-inverted repository port (`REPO`),
+domain events dispatched post-persistence (`EVT`), stateless domain services
+(`SVC`), dependency inversion and low coupling (`DEP`), ubiquitous language
+(`LANG`), and command/query separation (`CQS`). Rules MAY be split across
+multiple `.md` files grouped by section; rule ids MUST be unique across the
+whole directory, and core ids MUST be bare (no pack namespace).
 
-#### Scenario: Core pack is framework-agnostic and ID'd
+#### Scenario: Core pack is framework-agnostic and concept-ID'd
 - **WHEN** the `core` pack directory is read
-- **THEN** every rule across its `.md` files has a unique `CORE-<n>` id and none
-  of the rules reference a specific framework
+- **THEN** every rule across its `.md` files has a unique bare `<CONCEPT>-<n>` id
+  and none of the rules reference a specific framework
 
-#### Scenario: Core rules may span multiple files
-- **WHEN** the `core` pack is split into several `.md` files (e.g. by concept)
-- **THEN** the pack is validated as the union of those files, and no rule id is
-  duplicated across them
+#### Scenario: Each rule is a single refinable clause
+- **WHEN** a core concept bundles several normative clauses (e.g. value objects)
+- **THEN** each clause is its own `<CONCEPT>-<n>` rule (e.g. `VO-1`…`VO-4`) so a
+  framework pack can refine one clause without refining the others
 
 ### Requirement: Framework rule packs
 
 The plugin SHALL ship a `nestjs` framework pack stored as a directory
-(`assets/rules/nestjs/`) of one or more `.md` files whose rules carry `NEST-<n>`
-identifiers. A framework pack MUST be able to ADD new rules and to REFINE an
-existing rule, and each REFINE entry MUST name the rule id it refines. A REFINE
-target MAY be any active rule id (e.g. `CORE-1` or `NEST-2`), and each REFINE
-entry is itself an identified rule so it can be refined downstream. A pack's
-rules MAY be split across multiple `.md` files in its directory; rule ids MUST
-be unique across the whole directory.
+(`assets/rules/nestjs/`) of one or more `.md` files whose rules carry
+**pack-namespaced concept** identifiers of the form `<PACK>:<CONCEPT>-<n>`
+(e.g. `NEST:ENT-1`, `NEST:REPO-2`), where `<PACK>` is the pack's registry `id`
+uppercased. A framework pack MUST be able to ADD new rules and to REFINE an
+existing rule, and each REFINE entry MUST name the rule id it refines — a bare
+core id (e.g. `ENT-1`) or another framework id — and each REFINE entry is itself
+an identified rule so it can be refined downstream. A pack's rules MAY be split
+across multiple `.md` files in its directory; rule ids MUST be unique across the
+directory, and every id MUST be namespaced with the pack's id.
 
 #### Scenario: Refinement is traceable
 - **WHEN** the `nestjs` pack refines entity equality
-- **THEN** the entry references `CORE-1` and carries its own `NEST-<n>` id
+- **THEN** the entry is `NEST:ENT-1`, references `ENT-1`, and carries its own id
 
 #### Scenario: Additive rule
 - **WHEN** the `nestjs` pack adds a NestJS-only caveat with no core equivalent
-- **THEN** it appears as a new `NEST-<n>` rule that refines nothing
+- **THEN** it appears as a new `NEST:<CONCEPT>-<n>` rule that refines nothing
 
-#### Scenario: Framework rules may span multiple files
-- **WHEN** the `nestjs` pack is split into several `.md` files (e.g. by concern)
-- **THEN** the pack is validated as the union of those files, and every id
-  matches the pack's derived `NEST` prefix
+#### Scenario: Framework ids are pack-namespaced
+- **WHEN** the `nestjs` pack directory is validated
+- **THEN** every rule id begins with `NEST:` and no core (bare) id appears there
 
 ### Requirement: Pack registry
 
