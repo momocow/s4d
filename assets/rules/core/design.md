@@ -17,8 +17,9 @@
 - **Source:** Evans "Anticorruption Layer" (*DDD* ch.14, Context Mapping); Vernon, *Implementing DDD* ch.13 "Integrating Bounded Contexts"
 
 ### LANG-1: Identifiers match the ubiquitous language
-- **Rule:** Code identifiers MUST match the Ubiquitous Language of their bounded context.
+- **Rule:** Code identifiers MUST match the Ubiquitous Language of their bounded context, as recorded in that context's `## Ubiquitous Language` spec section (the durable glossary, beside `## Purpose`).
 - **Refines:** none
+- **Check:** a domain identifier absent from (or conflicting with) the bounded context's `## Ubiquitous Language` spec glossary → warn
 - **Source:** Evans, *DDD* ch.2 "Ubiquitous Language" / ch.3 "Model-Driven Design"
 
 ### LANG-2: Names describe purpose, not mechanism

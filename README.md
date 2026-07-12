@@ -59,8 +59,10 @@ brings the DDD layer to *any* OpenSpec project — not just this one. Rather tha
 its own rigid schema, it **forks the adopter's chosen base schema** and bakes a DDD layer
 into the fork:
 
-- DDD-flavored sections injected into the `design`/`spec` templates (Ubiquitous Language,
-  Bounded Contexts, Aggregates, Entities & Value Objects, Domain Events, Repositories).
+- DDD-flavored sections injected into the `design`/`spec` templates: the design gets
+  Bounded Contexts, Aggregates, Entities & Value Objects, Domain Events, and Repositories;
+  the spec gets a durable **`## Ubiquitous Language`** glossary section (beside `## Purpose`)
+  that is the source of truth for names (rule `LANG-1`).
 - Rule-injection snippets added to the `design`/`specs`/`apply`/`verify` instructions.
 - Copied rule packs under the forked schema's `rules/`: a mandatory, framework-agnostic
   **`core`** pack of atomic, concept-prefixed rules (`ENT` entities, `VO` value objects,
@@ -99,6 +101,15 @@ The skill (`skills/adopt-openspec/SKILL.md`) will:
 
 It is safe to re-run at any time (e.g. to add a newly selected framework pack, or to
 refresh after this plugin's own rule packs change).
+
+## Future enhancements
+
+- **Bounded-context-as-a-spec-grouping.** OpenSpec's `specs/` is a flat list of
+  capabilities with no first-class *bounded context* grouping. Today the Ubiquitous
+  Language glossary lives as a `## Ubiquitous Language` section in each capability's
+  `spec.md`, so contexts spanning several capabilities repeat the glossary. A future
+  grouping construct (one context spanning multiple capabilities) would let a shared
+  glossary live once per context instead of per capability.
 
 ## Status
 
