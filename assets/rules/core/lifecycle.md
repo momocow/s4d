@@ -29,3 +29,9 @@
 - **Rule:** Events consumed within a single bounded context (domain events) MUST be distinguished from events published across context boundaries (integration events); integration events MUST be asynchronous and dispatched only after the originating transaction commits.
 - **Refines:** none
 - **Source:** Domain vs integration events — Vernon, *Implementing DDD*; MS Learn ".NET microservices: Domain events design"
+
+### EVT-5: Cross-boundary events are translated integration events
+- **Rule:** A bounded context MUST NOT publish its internal domain events across its boundary; a cross-boundary event MUST be an integration event translated from the domain event — a versioned, serializable published-language contract that other contexts subscribe to.
+- **Refines:** none
+- **Check:** a domain-event type published or referenced across a bounded-context boundary → warn
+- **Source:** Evans "Published Language" (*DDD* ch.14, Context Mapping); Vernon, *Implementing DDD* ch.13 "Integrating Bounded Contexts"; MS Learn ".NET microservices" (translate domain → integration events)

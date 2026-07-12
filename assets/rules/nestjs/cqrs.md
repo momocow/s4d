@@ -22,11 +22,11 @@
 - **Check:** a saga or handler importing another bounded context's internal domain event (`domain/*.event`), aggregate, or repository → warn
 - **Source:** Event-driven long-running processes / sagas — Vernon, *Implementing DDD* ch.13 "Integrating Bounded Contexts"; NestJS CQRS Sagas (docs.nestjs.com/recipes/cqrs)
 
-### NEST:EVT-3: Translate domain events to integration events at the boundary
-- **Rule:** A context MUST NOT publish its internal domain events across its boundary; a boundary handler SHALL translate a domain event into a versioned integration event (a flat, serializable contract) that other contexts subscribe to.
-- **Refines:** EVT-4
-- **Check:** a raw domain-event class emitted onto an outward transport (broker / `ClientProxy.emit`) instead of a translated integration event → warn
-- **Source:** Integration events — Vernon, *Implementing DDD* ch.13 "Integrating Bounded Contexts"; MS Learn ".NET microservices: Domain events" (translate domain → integration events)
+### NEST:EVT-3: Domain events never reach an outward transport
+- **Rule:** A domain event MUST NOT be emitted onto a message broker or a NestJS `ClientProxy`; only integration events translated at the boundary cross out of the context.
+- **Refines:** EVT-5
+- **Check:** a raw domain-event class emitted via `ClientProxy.emit`/`send` or onto a broker transport → warn
+- **Source:** NestJS microservices transports (docs.nestjs.com/microservices/basics); integration events — Vernon, *Implementing DDD* ch.13
 
 ### NEST:EVT-4: Integration events off the in-process domain-event bus
 - **Rule:** Integration events MUST NOT be published on the in-process domain-event bus (`@nestjs/cqrs` `EventBus`); they MUST travel on a durable, asynchronous channel dispatched after the transaction commits — a transactional outbox drained to a broker, or an equivalent in-process post-commit relay.
