@@ -1,8 +1,7 @@
 <!-- s4d:begin -->
 ## Domain Model (DDD)
 
-### Ubiquitous Language
-<!-- glossary: term → definition -->
+<!-- Ubiquitous Language lives in the spec's `## Ubiquitous Language` section (durable), not here. -->
 
 ### Bounded Contexts & Context Map
 <!-- contexts + relationships: partnership / customer-supplier / conformist / ACL / shared kernel -->
