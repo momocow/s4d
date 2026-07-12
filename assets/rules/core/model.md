@@ -7,7 +7,7 @@
 - **Rule:** An entity MUST enforce its invariants at creation, rejecting any attempt to construct it into a state that violates those invariants, so it never exists in an invalid state.
 - **Refines:** none
 - **Check:** an entity constructor or factory that assigns its fields with no invariant guard → warn
-- **Source:** "Always-valid domain model" — Vernon, *Implementing DDD* (validation); Evans "Assertions" supple-design pattern (*DDD* ch.10)
+- **Source:** "Always-valid domain model" — Vernon, *Implementing DDD* ch.5 "Entities" (Validation, p.208); Evans "Assertions" supple-design pattern (*DDD* ch.10)
 
 ### VO-1: Value objects have no identity
 - **Rule:** Value objects MUST have no identity.

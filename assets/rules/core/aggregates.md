@@ -22,7 +22,7 @@
 - **Rule:** An aggregate MUST enforce its invariants at creation, rejecting any attempt to construct it into a state that violates those invariants, so it never exists in an invalid state.
 - **Refines:** none
 - **Check:** an aggregate constructor or factory that assigns its fields with no invariant guard → warn
-- **Source:** "Always-valid domain model" — Vernon, *Implementing DDD* (validation); Evans "Assertions" supple-design pattern (*DDD* ch.10)
+- **Source:** "Always-valid domain model" — Vernon, *Implementing DDD* ch.5 "Entities" (Validation, p.208); Evans "Assertions" supple-design pattern (*DDD* ch.10)
 
 ### AGG-4: Operations state explicit post-conditions
 - **Rule:** Operations that modify aggregate state SHOULD state their post-conditions explicitly — as in-code assertions, or as automated tests where the language cannot express them.
