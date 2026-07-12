@@ -23,6 +23,7 @@
 ### AGG-4: Operations state explicit post-conditions
 - **Rule:** Operations that modify aggregate state SHOULD state their post-conditions explicitly — as in-code assertions, or as automated tests where the language cannot express them.
 - **Refines:** none
+- **Check:** a public state-changing aggregate method with neither an in-code post-condition assertion nor a covering test → warn
 
 ### AGG-5: One aggregate per transaction
 - **Rule:** A single transaction MUST modify at most one aggregate instance.
