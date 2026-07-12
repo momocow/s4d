@@ -2,9 +2,9 @@
 """Validate the DDD rule packs shipped under assets/rules/.
 
 Consumes:
-  - assets/rules/core/*.md              (### CORE-<n>: ... entries)
-  - assets/rules/<pack>/*.md            (### <PREFIX>-<n>: ... entries, the
-                                        directory named by each pack's `dir`
+  - assets/rules/core/*.md              (### <CONCEPT>-<n>: ... entries)
+  - assets/rules/<pack>/*.md            (### <PACK>:<CONCEPT>-<n>: ... entries,
+                                        the directory named by each pack's `dir`
                                         in assets/registry.yaml)
   - assets/registry.yaml               (pack -> dir registry)
 
@@ -14,30 +14,23 @@ the union of those files (file boundaries and glob order carry no meaning,
 since rules are keyed by id). Files are read in sorted order for deterministic
 output.
 
-Checks performed (all four must pass):
+Rule ids are CONCEPT-prefixed. Core ids are bare — `<CONCEPT>-<n>` (e.g.
+`ENT-1`, `VO-3`, `AGG-5`). Framework-pack ids are namespaced by the pack's
+registry id, uppercased — `<PACK>:<CONCEPT>-<n>` (e.g. `NEST:ENT-1`).
+
+Checks performed (all must pass):
   1. Parse every "### <ID>:" header from every `.md` file in rules/core/ and
      in each registry pack's directory.
-  2. Assert rule ids are unique across core + all pack files combined.
-  3. Assert every "- **Refines:** <id>" line (other than "none") resolves
-     to a known id from the combined set.
-  4. Assert every registry pack's `dir` exists on disk (and is non-empty), and
-     that every id defined under that directory belongs to the pack's expected
-     id-namespace prefix.
-
-     Prefix rule (design choice — documented here since the brief left it
-     open): the expected prefix for a pack is derived purely from the
-     pack's `id` field in registry.yaml, not from the ids actually found
-     in its files — that way a typo'd/misnamed id in the pack is caught
-     rather than silently accepted. We take the pack id, strip any
-     non-alphanumeric characters, uppercase it, and take the first 4
-     characters. Example: pack id "nestjs" -> "NESTJS" -> "NEST", so every
-     id under rules/nestjs/ must match "NEST-<n>".
+  2. Rule ids are unique across core + all pack files combined.
+  3. Every "- **Refines:** <id>" line (other than "none") resolves to a known
+     id from the combined set.
+  4. Every id under rules/core/ is BARE (no `<PACK>:` namespace), and every id
+     under a framework pack's `dir` is namespaced with that pack's id
+     (uppercased) followed by ':'.
 
 Prints "ok" and exits 0 when every check passes. Otherwise prints one
 "violation: ..." line per problem found and exits 1. Paths are resolved
-relative to this script's own directory, so it can be invoked from any
-cwd; the registry's pack `dir` entries are relative to that same
-assets/ directory.
+relative to this script's own directory.
 """
 import re
 import sys
@@ -49,10 +42,9 @@ ASSETS_DIR = Path(__file__).resolve().parent
 CORE_DIR = ASSETS_DIR / "rules" / "core"
 REGISTRY_FILE = ASSETS_DIR / "registry.yaml"
 
-ID_HEADER_RE = re.compile(r"^### ([A-Z]+-\d+):")
+# An id is an optional "<PACK>:" namespace followed by "<CONCEPT>-<n>".
+ID_HEADER_RE = re.compile(r"^### ((?:[A-Z]+:)?[A-Z]+-\d+):")
 REFINES_RE = re.compile(r"^-\s*\*\*Refines:\*\*\s*(\S+)", re.IGNORECASE)
-
-PREFIX_LEN = 4
 
 
 def md_files(directory: Path):
@@ -95,15 +87,18 @@ def parse_refines(path: Path):
     return pairs
 
 
-def expected_prefix(pack_id: str) -> str:
-    """Derive the required id-namespace prefix for a registry pack id.
+NS_LEN = 4
 
-    See module docstring, check 4, for the rationale: derived from the
-    pack id itself (uppercased, non-alnum stripped, first PREFIX_LEN
-    chars), not from the files' actual ids.
+
+def pack_namespace(pack_id: str) -> str:
+    """The id namespace a framework pack's rules must carry: '<PREFIX>:'.
+
+    The prefix is derived from the pack id the same way the pre-restructure
+    flat prefix was: strip non-alphanumerics, uppercase, take the first
+    NS_LEN chars. Example: pack id 'nestjs' -> 'NEST' -> namespace 'NEST:'.
     """
     cleaned = re.sub(r"[^A-Za-z0-9]", "", pack_id or "").upper()
-    return cleaned[:PREFIX_LEN]
+    return f"{cleaned[:NS_LEN]}:"
 
 
 def main() -> int:
@@ -126,7 +121,6 @@ def main() -> int:
 
     packs = registry.get("packs") or []
 
-    # --- Check 1 + 4a (dir exists) + 4b (prefix): collect ids per source ---
     all_ids = {}  # id -> source path (str), first definition wins for reporting
 
     def register_ids(ids, source: Path):
@@ -138,11 +132,19 @@ def main() -> int:
             else:
                 all_ids[rid] = str(source)
 
-    # `.md` files to scan for Refines targets in check 3.
     rule_files = list(md_files(CORE_DIR))
-    for f in md_files(CORE_DIR):
-        register_ids(parse_ids(f), f)
 
+    # --- Core: register ids; every core id MUST be bare (no namespace) ---
+    for f in md_files(CORE_DIR):
+        core_ids = parse_ids(f)
+        register_ids(core_ids, f)
+        for rid in core_ids:
+            if ":" in rid:
+                violations.append(
+                    f"core id {rid!r} in {f} is namespaced; core ids MUST be bare"
+                )
+
+    # --- Packs: dir exists + non-empty; every id namespaced with the pack id ---
     for pack in packs:
         pack_id = pack.get("id")
         rel_dir = pack.get("dir")
@@ -163,18 +165,18 @@ def main() -> int:
             continue
         rule_files.extend(pack_md)
 
-        prefix = expected_prefix(pack_id)
+        ns = pack_namespace(pack_id)
         for f in pack_md:
             pack_ids = parse_ids(f)
             register_ids(pack_ids, f)
             for rid in pack_ids:
-                if not rid.startswith(f"{prefix}-"):
+                if not rid.startswith(ns):
                     violations.append(
-                        f"pack {pack_id!r}: id {rid!r} in {f} does not match "
-                        f"expected prefix {prefix!r} (derived from pack id {pack_id!r})"
+                        f"pack {pack_id!r}: id {rid!r} in {f} is not namespaced "
+                        f"with {ns!r} (derived from pack id {pack_id!r})"
                     )
 
-    # --- Check 3: every Refines target resolves to a known id ---
+    # --- Every Refines target resolves to a known id ---
     for source in rule_files:
         for owner_id, target in parse_refines(source):
             if target not in all_ids:

@@ -1,7 +1,10 @@
 # plugin-packaging Specification
 
 ## Purpose
-TBD - created by archiving change s4d-openspec-adopt-plugin. Update Purpose after archive.
+How s4d is packaged as a Claude Code plugin: the `.claude-plugin/plugin.json`
+manifest that makes the repo loadable, and the DDD asset library layout under
+`assets/` (registry, rule packs, templates, instruction snippets) that the
+`adopt-openspec` skill copies from, resolved via `${CLAUDE_PLUGIN_ROOT}`.
 ## Requirements
 ### Requirement: Claude Code plugin manifest
 

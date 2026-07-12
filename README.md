@@ -17,9 +17,12 @@ Instead of treating specs as throwaway prose and the domain model as tribal know
 
 ## How it works
 
-- **SDD layer — OpenSpec.** Change work is driven by [OpenSpec](https://github.com/JiangWay/openspec-schemas)'s spec-driven workflow. Each change moves through a defined chain of artifacts (proposal → design → specs → tasks → …) before a line of code is written.
-- **DDD layer — NestJS reference implementation.** The domain is modeled and implemented in **NestJS**, the starting-point reference stack for turning specs into bounded contexts, aggregates, and application services.
-- **Extensible via schemas.** The workflow itself is pluggable. A **schema** defines which artifacts exist and how they chain together — swap it to reshape the process without touching the code. This repo currently runs the [`superpowers-bridge`](openspec/schemas/superpowers-bridge/) schema (OpenSpec × Superpowers), and OpenSpec's built-in `spec-driven` schema is always available as a fallback.
+**SDD and DDD are the fixed ideas; OpenSpec and NestJS are the swappable starting points.** S4D is deliberately *not* pinned to either tool — each layer is an extension point:
+
+- **SDD layer — OpenSpec (the substrate we build on today).** Change work is driven by [OpenSpec](https://github.com/JiangWay/openspec-schemas)'s spec-driven workflow: every change moves through a defined chain of artifacts (proposal → design → specs → tasks → …) before a line of code is written. The workflow *inside* OpenSpec is not hard-coded — a **schema** defines which artifacts exist and how they chain, so you reshape the process by swapping schemas, never by editing code. This repo runs the [`superpowers-bridge`](openspec/schemas/superpowers-bridge/) schema (OpenSpec × Superpowers) today, with OpenSpec's built-in `spec-driven` schema always available as a fallback.
+- **DDD layer — NestJS (the first framework, not the only one).** NestJS is the reference stack for turning specs into bounded contexts, aggregates, and application services — but it is just the first **framework pack**. DDD guidance ships as rule packs: a mandatory, framework-agnostic **`core`** pack plus **opt-in framework packs** chosen from a registry. Teaching S4D a new stack (Spring, Django, …) is *data*, not code — a new rules folder plus a registry entry.
+
+Both starting points were chosen to be outgrown: change the workflow by writing a schema, add a framework by adding a rule pack.
 
 ## Current schema
 
@@ -59,11 +62,14 @@ into the fork:
 - DDD-flavored sections injected into the `design`/`spec` templates (Ubiquitous Language,
   Bounded Contexts, Aggregates, Entities & Value Objects, Domain Events, Repositories).
 - Rule-injection snippets added to the `design`/`specs`/`apply`/`verify` instructions.
-- Copied rule packs under the forked schema's `rules/`: a mandatory **`core`** pack
-  (`CORE-1`…`CORE-8` — entity identity, value-object immutability, aggregate boundaries,
-  repositories, domain events, framework-free domain layer, ubiquitous language) plus
-  opt-in **framework packs** (currently `nestjs`, `NEST-1`…`NEST-6`) selected from
-  `assets/registry.yaml`.
+- Copied rule packs under the forked schema's `rules/`: a mandatory, framework-agnostic
+  **`core`** pack of atomic, concept-prefixed rules (`ENT` entities, `VO` value objects,
+  `AGG` aggregates, `REPO` repositories, `EVT` domain events, `SVC` domain services,
+  `DEP` dependency inversion, `LANG` ubiquitous language, `CQS` command/query separation)
+  plus **opt-in framework packs** (currently `nestjs`, whose ids are namespaced
+  `NEST:<concept>-<n>` and *refine* the core rules) selected from `assets/registry.yaml`.
+  Each pack is a folder of `.md` files, and adding a new framework pack is **data-only** —
+  drop in a rules folder and a registry entry, no code change.
 
 All of this is delivered through one skill:
 
@@ -96,4 +102,4 @@ refresh after this plugin's own rule packs change).
 
 ## Status
 
-**Experimental.** S4D is an early scaffold: the SDD workflow is wired up and the NestJS reference implementation is the next frontier. Expect the process, the schema, and the domain model to move.
+**Experimental.** S4D is an early scaffold: the SDD workflow is wired up and the `core` + `nestjs` rule library is in place. Additional framework packs and the reference implementation are the next frontier — and because the framework and the workflow are both extension points, "add another stack" or "reshape the process" are expected moves, not rewrites. Expect the process, the schema, and the domain model to move.

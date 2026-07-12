@@ -21,8 +21,8 @@ new schema of its own.
   packs; it never touches content outside its markers or the adopter's own artifacts.
 - **Assets (source material the skill copies from, resolved via `${CLAUDE_PLUGIN_ROOT}`):**
   - `assets/registry.yaml` — the framework pack registry (id/label/language/requires/dir).
-  - `assets/rules/core/*.md` — the mandatory `CORE-*` rule pack (a folder of `.md` files
-    grouped by concept), always applied.
+  - `assets/rules/core/*.md` — the mandatory core rule pack (a folder of `.md` files grouped
+    by concept; bare concept-prefixed ids like `ENT-1`, `VO-3`, `AGG-5`), always applied.
   - `assets/rules/<id>/*.md` — opt-in per-framework rule packs, one folder per pack
     (currently `nestjs`).
   - `assets/templates/design.ddd.md`, `assets/templates/spec.ddd.md` — marker-wrapped DDD
@@ -31,7 +31,7 @@ new schema of its own.
     instruction snippets injected into the fork's `schema.yaml` instruction fields.
   - `assets/validate_rules.py` — pre-copy sanity check (unique rule ids across `rules/core/`
     + every registered pack directory, every `Refines:` target resolves, every registry
-    `dir` exists and its ids match the pack's expected id-namespace prefix). Must print `ok`
+    `dir` exists, core ids are bare and framework-pack ids are namespaced `<PACK>:…`). Must print `ok`
     before the skill copies any rule pack into an adopter repo.
 - **Verification is advisory:** the skill finishes by running
   `openspec schema validate <name>` and reporting the result verbatim, but does not revert
@@ -40,12 +40,15 @@ new schema of its own.
 ### How to add a new framework pack
 
 1. Create the pack's directory `assets/rules/<name>/` and write one or more `.md` files in
-   it, each holding one or more `### <PREFIX>-<n>: <title>` entries (see
+   it, each holding one or more `### <PACK>:<CONCEPT>-<n>: <title>` entries (see
    `assets/rules/nestjs/` for the format: `- **Rule:**`, `- **Refines:** <existing-id |
    none>`, optional `- **Check:**`). A pack's rules MAY be split across several files in the
-   directory, grouped by concept. The id prefix must be the pack's `id` (from the registry
-   entry below), uppercased, non-alphanumeric chars stripped, first 4 characters — e.g. pack
-   id `nestjs` → prefix `NEST`, so every id under the directory must read `NEST-<n>`.
+   directory, grouped by concept, one atomic clause per rule. Rule ids are **concept-prefixed
+   and pack-namespaced**: the namespace is the pack's `id` (from the registry entry below)
+   uppercased, non-alphanumeric chars stripped, first 4 characters — e.g. pack id `nestjs` →
+   `NEST` — so every id reads `NEST:<CONCEPT>-<n>` (e.g. `NEST:ENT-1`). Refine a core rule by
+   its bare concept id (e.g. `- **Refines:** ENT-1`). Core rules themselves use bare concept
+   prefixes (`ENT-1`, `VO-3`, `AGG-5`, …) with no namespace.
 2. Add a matching entry to `assets/registry.yaml` under `packs:`:
    ```yaml
    - id: <name>
@@ -56,7 +59,8 @@ new schema of its own.
    ```
 3. Run `python3 assets/validate_rules.py` to confirm ids/refines are valid. It must print
    `ok`; any `violation: ...` line (duplicate id, unresolved `Refines:` target, missing
-   registry `file`, or an id that doesn't match the derived prefix) must be fixed before
+   registry `dir`, a core id that is namespaced, or a framework id not namespaced with the
+   pack's derived `<PACK>:` prefix) must be fixed before
    the pack is usable — the `adopt-openspec` skill runs this same check before copying any
    rule pack into an adopter repo, and stops if it fails.
 
