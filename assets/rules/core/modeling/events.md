@@ -8,7 +8,7 @@
 - **Rule:** Domain events MUST be immutable, and SHOULD carry a timestamp and the identity of the entities involved.
 - **Severity:** error
 - **Refines:** none
-- **Check:** a domain event class exposing a setter or mutable field → warn
+- **Check:** a domain event class exposing a setter or mutable field
 - **Source:** Evans, *DDD Reference* "Domain Events" (immutable; carry a timestamp and the identities involved)
 
 ### EVT-4: Domain events distinguished from integration events
@@ -21,5 +21,5 @@
 - **Rule:** A bounded context MUST NOT publish its internal domain events across its boundary; a cross-boundary event MUST be an integration event translated from the domain event — a versioned, serializable published-language contract that other contexts subscribe to.
 - **Severity:** warn
 - **Refines:** none
-- **Check:** a domain-event type published or referenced across a bounded-context boundary → warn
+- **Check:** a domain-event type published or referenced across a bounded-context boundary
 - **Source:** Evans "Published Language" (*DDD* ch.14, Context Mapping); Vernon, *Implementing DDD* ch.13 "Integrating Bounded Contexts"; MS Learn ".NET microservices" (translate domain → integration events)

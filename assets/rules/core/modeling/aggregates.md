@@ -5,7 +5,7 @@
 - **Rule:** <normative statement using SHALL/MUST>
 - **Severity:** <error | warn | info>   (required; `error` blocks verify, `warn`/`info` advisory)
 - **Refines:** <rule-id | none>
-- **Check:** <optional cheap detection signal; the `Severity` field governs the outcome, superseding any legacy "→ warn" suffix here>
+- **Check:** <optional cheap *detection* signal only — describe what to look for, not an outcome; the `Severity` field governs whether a detected violation blocks (`error`) or is advisory (`warn`/`info`)>
 - **Source:** <authoritative origin — book/chapter, essay, or article>
 -->
 
@@ -25,21 +25,21 @@
 - **Rule:** An aggregate MUST enforce its invariants at creation, rejecting any attempt to construct it into a state that violates those invariants, so it never exists in an invalid state.
 - **Severity:** warn
 - **Refines:** none
-- **Check:** an aggregate constructor or factory that assigns its fields with no invariant guard → warn
+- **Check:** an aggregate constructor or factory that assigns its fields with no invariant guard
 - **Source:** "Always-valid domain model" — Vernon, *Implementing DDD* ch.5 "Entities" (Validation, p.208); Evans "Assertions" supple-design pattern (*DDD* ch.10)
 
 ### AGG-5: One aggregate per transaction
 - **Rule:** A single transaction MUST modify at most one aggregate instance.
 - **Severity:** warn
 - **Refines:** none
-- **Check:** more than one aggregate-root repository persisted (save/add) within a single transaction → warn
+- **Check:** more than one aggregate-root repository persisted (save/add) within a single transaction
 - **Source:** Vernon, *Effective Aggregate Design* Part II ("Rule: modify one Aggregate instance per transaction")
 
 ### AGG-6: Reference other aggregates by identity
 - **Rule:** An aggregate MUST reference another aggregate only by that aggregate's identity (an id value object), never by holding a direct object reference to the other root.
 - **Severity:** error
 - **Refines:** none
-- **Check:** an aggregate/entity field whose type is another aggregate root (rather than an `*Id` value object) → warn
+- **Check:** an aggregate/entity field whose type is another aggregate root (rather than an `*Id` value object)
 - **Source:** Vernon, *Effective Aggregate Design* Part II ("Rule: Reference Other Aggregates by Identity")
 
 ### AGG-7: Cross-aggregate consistency is eventual

@@ -62,10 +62,25 @@ def md_files(directory: Path):
     return sorted(directory.rglob("*.md"))
 
 
+_LINES_CACHE = {}
+
+
+def file_lines(path: Path):
+    """Return the file's lines, reading each path from disk at most once.
+
+    parse_ids / parse_refines / parse_severities all walk the same files, so
+    caching avoids re-reading each rule file three times per validation run.
+    """
+    key = str(path)
+    if key not in _LINES_CACHE:
+        _LINES_CACHE[key] = path.read_text(encoding="utf-8").splitlines()
+    return _LINES_CACHE[key]
+
+
 def parse_ids(path: Path):
     """Return the list of rule ids defined by '### <ID>:' headers in path."""
     ids = []
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in file_lines(path):
         m = ID_HEADER_RE.match(line)
         if m:
             ids.append(m.group(1))
@@ -82,7 +97,7 @@ def parse_refines(path: Path):
     """
     pairs = []
     current_id = None
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in file_lines(path):
         header = ID_HEADER_RE.match(line)
         if header:
             current_id = header.group(1)
@@ -106,7 +121,7 @@ def parse_severities(path: Path):
     """
     result = {}
     current_id = None
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in file_lines(path):
         header = ID_HEADER_RE.match(line)
         if header:
             current_id = header.group(1)
