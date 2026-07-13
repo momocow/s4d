@@ -2,7 +2,9 @@
 """Validate the DDD rule packs shipped under assets/rules/.
 
 Consumes:
-  - assets/rules/core/*.md              (### <CONCEPT>-<n>: ... entries)
+  - assets/rules/core/**/*.md           (### <CONCEPT>-<n>: ... entries, in
+                                        phase-first subfolders modeling/ +
+                                        implementation/; discovered recursively)
   - assets/rules/<pack>/*.md            (### <PACK>:<CONCEPT>-<n>: ... entries,
                                         the directory named by each pack's `dir`
                                         in assets/registry.yaml)
@@ -27,6 +29,8 @@ Checks performed (all must pass):
   4. Every id under rules/core/ is BARE (no `<PACK>:` namespace), and every id
      under a framework pack's `dir` is namespaced with that pack's id
      (uppercased) followed by ':'.
+  5. Every rule (core + packs) declares a "- **Severity:**" whose value is one
+     of error/warn/info.
 
 Prints "ok" and exits 0 when every check passes. Otherwise prints one
 "violation: ..." line per problem found and exits 1. Paths are resolved
@@ -45,11 +49,17 @@ REGISTRY_FILE = ASSETS_DIR / "registry.yaml"
 # An id is an optional "<PACK>:" namespace followed by "<CONCEPT>-<n>".
 ID_HEADER_RE = re.compile(r"^### ((?:[A-Z]+:)?[A-Z]+-\d+):")
 REFINES_RE = re.compile(r"^-\s*\*\*Refines:\*\*\s*(\S+)", re.IGNORECASE)
+SEVERITY_RE = re.compile(r"^-\s*\*\*Severity:\*\*\s*(\S+)", re.IGNORECASE)
+ALLOWED_SEVERITIES = {"error", "warn", "info"}
 
 
 def md_files(directory: Path):
-    """Return the sorted list of `.md` files directly under directory."""
-    return sorted(directory.glob("*.md"))
+    """Return the sorted list of `.md` files under directory (recursively).
+
+    Core rules live in phase-first subfolders (rules/core/modeling/,
+    rules/core/implementation/); framework packs are flat. rglob handles both.
+    """
+    return sorted(directory.rglob("*.md"))
 
 
 def parse_ids(path: Path):
@@ -85,6 +95,29 @@ def parse_refines(path: Path):
             if target.lower() != "none":
                 pairs.append((current_id, target))
     return pairs
+
+
+def parse_severities(path: Path):
+    """Return {rule_id: severity_or_None} for each '### <ID>:' block in path.
+
+    Like parse_refines, lines before the first real '### <ID>:' header are
+    ignored, so the '<!-- Rule entry format: ... -->' template comment (which
+    contains a literal '- **Severity:** ...' example) is not parsed as a rule.
+    """
+    result = {}
+    current_id = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        header = ID_HEADER_RE.match(line)
+        if header:
+            current_id = header.group(1)
+            result.setdefault(current_id, None)
+            continue
+        if current_id is None:
+            continue
+        m = SEVERITY_RE.match(line.strip())
+        if m:
+            result[current_id] = m.group(1).strip()
+    return result
 
 
 NS_LEN = 4
@@ -183,6 +216,17 @@ def main() -> int:
                 violations.append(
                     f"{owner_id or '<unknown>'} in {source}: Refines target {target!r} "
                     "does not resolve to a known id"
+                )
+
+    # --- Every rule declares a severity from the allowed set ---
+    for source in rule_files:
+        for rid, sev in parse_severities(source).items():
+            if sev is None:
+                violations.append(f"{rid} in {source}: missing **Severity:**")
+            elif sev.lower() not in ALLOWED_SEVERITIES:
+                violations.append(
+                    f"{rid} in {source}: invalid severity {sev!r} "
+                    f"(allowed: {sorted(ALLOWED_SEVERITIES)})"
                 )
 
     if violations:

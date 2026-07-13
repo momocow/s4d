@@ -11,10 +11,11 @@
 
 ## 2. Make rule discovery recursive + validate severity
 
-- [ ] 2.1 In `assets/validate_rules.py`, change core rule-file discovery from non-recursive `glob("*.md")` to recursive (e.g. `rglob("*.md")`), keeping deterministic sorted order.
-- [ ] 2.2 Add a check: every rule (core + framework) MUST declare a `- **Severity:**` whose value is one of `error`/`warn`/`info`; a missing or invalid severity is a `violation:` line.
-- [ ] 2.3 Update the module docstring's `rules/core/*.md` description to reflect the nested phase-first layout and the required `Severity` field.
-- [ ] 2.4 Run `python3 assets/validate_rules.py`; confirm it prints `ok` (unique ids across the tree, all `Refines:` targets resolve, framework ids namespaced, every rule has a valid severity).
+- [x] 2.1 In `assets/validate_rules.py`, change core rule-file discovery from non-recursive `glob("*.md")` to recursive (e.g. `rglob("*.md")`), keeping deterministic sorted order.
+- [x] 2.2 Add a check: every rule (core + framework) MUST declare a `- **Severity:**` whose value is one of `error`/`warn`/`info`; a missing or invalid severity is a `violation:` line.
+- [x] 2.3 Update the module docstring's `rules/core/*.md` description to reflect the nested phase-first layout and the required `Severity` field.
+- [x] 2.4 Assign severities to the 19 framework-pack (`nestjs`) rules by the same principle — `error` for domain-purity import violations with reliable checks (`NEST:AGG-1`, `NEST:REPO-2`), `warn` for heuristic-check rules, `info` for no-check rules — since the validator now enforces severity on every rule.
+- [x] 2.5 Run `python3 assets/validate_rules.py`; confirm it prints `ok` (unique ids across the tree, all `Refines:` targets resolve, framework ids namespaced, every rule has a valid severity).
 
 ## 3. Update instruction snippets for per-phase referencing
 

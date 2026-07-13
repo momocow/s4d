@@ -169,6 +169,13 @@ an explicit user choice, not inference.
   - `info` (advisory, no check — checklist-only): `ENT-1`, `VO-1`, `VO-4`,
     `AGG-1`, `AGG-2`, `AGG-7`, `REPO-1`, `EVT-1`, `EVT-3`, `EVT-4`, `LANG-3`,
     `CQS-2`.
+- **Framework packs get severities by the same principle** (the validator
+  enforces severity on every rule, core and pack). For `nestjs` (19 rules):
+  `error` only for the domain-purity import violations with reliable checks —
+  `NEST:AGG-1` (runtime framework dep in domain) and `NEST:REPO-2` (infra/ORM
+  import in use-case/domain); `warn` for the heuristic-check rules; `info` for the
+  no-check rules (`NEST:ENT-1`, `NEST:PERS-2`, `NEST:REPO-1`, `NEST:VO-1`,
+  `NEST:DI-1`).
 - **Rule-pack gap fixed in passing:** `VO-3` (value objects validate on
   construction) shipped with no `Check:`, unlike its siblings `ENT-2`/`AGG-3`
   (same always-valid invariant for entities/aggregates). This change adds the
