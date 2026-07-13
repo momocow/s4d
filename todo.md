@@ -64,7 +64,10 @@ instruction snippet points at the files/folder for its phase:
 Open sub-decision: split axis / granularity (see question to user) — concept-cohesive
 vs phase-cohesive folders.
 
-**Status:** [ ] in progress — mechanism chosen (file-split), layout pending
+**Status:** [x] IMPLEMENTED in change `phase-first-rule-packs` — phase-first
+folders (`modeling/`+`implementation/`), recursive validator, per-phase snippet
+referencing, and a per-rule `Severity` gating verify enforcement. See
+`openspec/changes/phase-first-rule-packs/`.
 
 ---
 
@@ -88,4 +91,7 @@ but yields degenerate DDD** (the adopter owns their base schema).
 Step 6 report; longer-term as a preflight validator (mirror of `validate_rules.py`)
 for the CLI.
 
-**Status:** [ ] not started
+**Status:** [x] IMPLEMENTED in change `phase-first-rule-packs` — two-tier
+injection-site combination contract (hard-error vs warn-and-explain) plus opt-in
+remediation, surfaced in the skill's Step 6. See
+`openspec/changes/phase-first-rule-packs/`.

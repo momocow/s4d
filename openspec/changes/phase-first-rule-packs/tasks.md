@@ -32,8 +32,8 @@
 
 ## 5. Update docs
 
-- [ ] 5.1 `CLAUDE.md`: update the rule-pack layout description (`assets/rules/core/` now `modeling/` + `implementation/`) and the "How to add a new framework pack" guidance (packs stay flat; core is phase-split).
-- [ ] 5.2 Reconcile `todo.md` items 2 & 3 to point at this change.
+- [x] 5.1 `CLAUDE.md`: update the rule-pack layout description (`assets/rules/core/` now `modeling/` + `implementation/`) and the "How to add a new framework pack" guidance (packs stay flat; core is phase-split).
+- [x] 5.2 Reconcile `todo.md` items 2 & 3 to point at this change.
 
 ## 6. Verify end-to-end
 
