@@ -37,7 +37,7 @@
 
 ## 6. Verify end-to-end
 
-- [ ] 6.1 `python3 assets/validate_rules.py` prints `ok`.
-- [ ] 6.2 Fork a throwaway base schema in a scratch OpenSpec dir, run the adopt flow (or simulate Step 5 copy), and confirm: `rules/core/modeling/` + `implementation/` land in the fork; `design` instruction references modeling only; `apply`/`verify` reference all.
-- [ ] 6.3 `openspec schema validate <name>` on the fork reports its result.
-- [ ] 6.4 Run `openspec validate --change phase-first-rule-packs --strict` (or equivalent) to confirm the change's specs parse.
+- [x] 6.1 `python3 assets/validate_rules.py` prints `ok`.
+- [x] 6.2 Fork a throwaway base schema in a scratch OpenSpec dir, run the adopt flow (or simulate Step 5 copy), and confirm: `rules/core/modeling/` + `implementation/` land in the fork; `design` instruction references modeling only; `apply`/`verify` reference all.
+- [x] 6.3 `openspec schema validate <name>` on the fork reports its result.
+- [x] 6.4 Run `openspec validate --change phase-first-rule-packs --strict` (or equivalent) to confirm the change's specs parse.
