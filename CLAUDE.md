@@ -21,18 +21,23 @@ new schema of its own.
   packs; it never touches content outside its markers or the adopter's own artifacts.
 - **Assets (source material the skill copies from, resolved via `${CLAUDE_PLUGIN_ROOT}`):**
   - `assets/registry.yaml` — the framework pack registry (id/label/language/requires/dir).
-  - `assets/rules/core/*.md` — the mandatory core rule pack (a folder of `.md` files grouped
-    by concept; bare concept-prefixed ids like `ENT-1`, `VO-3`, `AGG-5`), always applied.
-  - `assets/rules/<id>/*.md` — opt-in per-framework rule packs, one folder per pack
-    (currently `nestjs`).
+  - `assets/rules/core/{modeling,implementation}/*.md` — the mandatory core rule pack,
+    split into **phase-first** subfolders: `modeling/` (consumed at design + apply + verify)
+    and `implementation/` (apply + verify only). Bare concept-prefixed ids like `ENT-1`,
+    `VO-3`, `AGG-5`; always applied. The `design` instruction references `modeling/` only;
+    `apply`/`verify` reference both. Every rule declares a `Severity` (`error`/`warn`/`info`).
+  - `assets/rules/<id>/*.md` — opt-in per-framework rule packs, one **flat** folder per pack
+    (currently `nestjs`); every pack rule also declares a `Severity`.
   - `assets/templates/design.ddd.md`, `assets/templates/spec.ddd.md` — marker-wrapped DDD
     template fragments injected into the fork's `design`/`specs` templates.
   - `assets/instructions/{design,specs,apply,verify}.snippet.md` — marker-wrapped
     instruction snippets injected into the fork's `schema.yaml` instruction fields.
   - `assets/validate_rules.py` — pre-copy sanity check (unique rule ids across `rules/core/`
-    + every registered pack directory, every `Refines:` target resolves, every registry
-    `dir` exists, core ids are bare and framework-pack ids are namespaced `<PACK>:…`). Must print `ok`
-    before the skill copies any rule pack into an adopter repo.
+    — discovered **recursively** through its `modeling/`+`implementation/` subfolders — plus
+    every registered pack directory, every `Refines:` target resolves, every registry `dir`
+    exists, core ids are bare and framework-pack ids are namespaced `<PACK>:…`, and every rule
+    declares a `Severity` of `error`/`warn`/`info`). Must print `ok` before the skill copies
+    any rule pack into an adopter repo.
 - **Verification is advisory:** the skill finishes by running
   `openspec schema validate <name>` and reporting the result verbatim, but does not revert
   `openspec/config.yaml` on failure — it surfaces the failure and lets the adopter decide.
@@ -41,8 +46,10 @@ new schema of its own.
 
 1. Create the pack's directory `assets/rules/<name>/` and write one or more `.md` files in
    it, each holding one or more `### <PACK>:<CONCEPT>-<n>: <title>` entries (see
-   `assets/rules/nestjs/` for the format: `- **Rule:**`, `- **Refines:** <existing-id |
-   none>`, optional `- **Check:**`). A pack's rules MAY be split across several files in the
+   `assets/rules/nestjs/` for the format: `- **Rule:**`, required `- **Severity:** <error |
+   warn | info>`, `- **Refines:** <existing-id | none>`, optional `- **Check:**`). Framework
+   packs are **flat** folders (only the mandatory `core` pack is phase-split into
+   `modeling/`+`implementation/`). A pack's rules MAY be split across several files in the
    directory, grouped by concept, one atomic clause per rule. Rule ids are **concept-prefixed
    and pack-namespaced**: the namespace is the pack's `id` (from the registry entry below)
    uppercased, non-alphanumeric chars stripped, first 4 characters — e.g. pack id `nestjs` →
@@ -59,8 +66,8 @@ new schema of its own.
    ```
 3. Run `python3 assets/validate_rules.py` to confirm ids/refines are valid. It must print
    `ok`; any `violation: ...` line (duplicate id, unresolved `Refines:` target, missing
-   registry `dir`, a core id that is namespaced, or a framework id not namespaced with the
-   pack's derived `<PACK>:` prefix) must be fixed before
+   registry `dir`, a core id that is namespaced, a framework id not namespaced with the
+   pack's derived `<PACK>:` prefix, or a rule with a missing/invalid `Severity`) must be fixed before
    the pack is usable — the `adopt-openspec` skill runs this same check before copying any
    rule pack into an adopter repo, and stops if it fails.
 
