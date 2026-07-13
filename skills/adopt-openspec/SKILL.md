@@ -19,8 +19,9 @@ via `${CLAUDE_PLUGIN_ROOT}`:
 
 ```
 ${CLAUDE_PLUGIN_ROOT}/assets/registry.yaml                      # framework pack registry
-${CLAUDE_PLUGIN_ROOT}/assets/rules/core/*.md                    # core pack (folder, concept-prefixed ids), always applied
-${CLAUDE_PLUGIN_ROOT}/assets/rules/<id>/*.md                    # opt-in per-framework pack (folder)
+${CLAUDE_PLUGIN_ROOT}/assets/rules/core/modeling/*.md           # core modeling rules (design + apply + verify); concept-prefixed ids, always applied
+${CLAUDE_PLUGIN_ROOT}/assets/rules/core/implementation/*.md     # core implementation rules (apply + verify only)
+${CLAUDE_PLUGIN_ROOT}/assets/rules/<id>/*.md                    # opt-in per-framework pack (flat folder)
 ${CLAUDE_PLUGIN_ROOT}/assets/templates/design.ddd.md            # marker-wrapped design fragment
 ${CLAUDE_PLUGIN_ROOT}/assets/templates/spec.ddd.md               # marker-wrapped spec fragment
 ${CLAUDE_PLUGIN_ROOT}/assets/instructions/design.snippet.md      # marker-wrapped instruction snippet
@@ -161,16 +162,22 @@ injection, and add it to the run report (Step 6) as skipped with the reason
 
 1. **Validate the source packs first**: run
    `python3 ${CLAUDE_PLUGIN_ROOT}/assets/validate_rules.py`. This checks the
-   plugin's own rule library (unique ids across `rules/core/` + all registry
-   pack directories, every `Refines:` target resolves, every registry `dir`
-   exists, core ids are bare and framework-pack ids are namespaced `<PACK>:…`) — it must
-   print `ok` before you copy anything. If it reports `violation: ...` lines,
+   plugin's own rule library (unique ids across `rules/core/` — discovered
+   recursively through its `modeling/` + `implementation/` subfolders — plus all
+   registry pack directories, every `Refines:` target resolves, every registry
+   `dir` exists, core ids are bare and framework-pack ids are namespaced
+   `<PACK>:…`, and every rule declares a `Severity` of `error`/`warn`/`info`) — it
+   must print `ok` before you copy anything. If it reports `violation: ...` lines,
    STOP and report the violations; do not copy inconsistent rule packs into the
    adopter repo.
 2. **Copy** each pack's whole directory, overwriting any existing copy (this is
    what makes rule-pack refresh idempotent):
    - `${CLAUDE_PLUGIN_ROOT}/assets/rules/core/` →
-     `openspec/schemas/<name>/rules/core/` (all its `.md` files; always)
+     `openspec/schemas/<name>/rules/core/` (recursively — preserve its
+     `modeling/` and `implementation/` subfolders and all their `.md` files;
+     always). The forked `design` instruction references `rules/core/modeling/`;
+     `apply`/`verify` reference both subfolders — that per-phase wiring already
+     lives in the injected snippets, so no extra step is needed here.
    - for each selected framework pack id, its `dir` from
      `assets/registry.yaml` (e.g. `rules/nestjs`) →
      `openspec/schemas/<name>/rules/<id>/` (all its `.md` files)
@@ -192,7 +199,35 @@ run — that pruning is out of scope for this skill.
      template, design instruction, specs instruction, apply instruction,
      verify instruction): applied or skipped (with reason)
    - the rule-pack files copied
+   - the **injection-site combination classification** (see below)
    - the `openspec schema validate <name>` result verbatim
+
+### Injection-site combination contract
+
+Classify the set of injection sites the base actually exposes into two tiers:
+
+- **Hard error (STOP — do not partially modify the fork).** Injection is
+  structurally impossible: the base has no artifact-by-id model to locate sites
+  in, a targeted `instruction:` field is not a YAML block scalar (cannot be
+  spliced), or **none** of the four sites (`design`/`specs` templates,
+  `design`/`specs`/`apply`/`verify` instructions) is present. Report why and stop.
+- **Warn + explain (PROCEED).** Sites are injectable but the available combination
+  yields degenerate DDD — report the consequence rather than refuse, because the
+  adopter owns their base schema. Examples: a `design` site without a `specs` site
+  (the Ubiquitous Language glossary has no home, so `LANG-1` is inert); any
+  authoring site without an `apply` site (rule packs are copied but never activated
+  during implementation).
+
+Governing principle: **forbid only what cannot be correctly executed; warn about
+what runs but yields degenerate DDD.**
+
+**Opt-in remediation.** When a warn is caused by a *missing artifact*, offer to
+scaffold it — but only when the adopter explicitly requests a fix (an interactive
+confirmation, or a `--fix` flag). Scaffolding a `design`/`specs` artifact creates
+the template file carrying the s4d DDD marker section and registers the artifact in
+`schema.yaml` with an instruction containing the s4d snippet; `apply`/`verify` get
+the instruction. Remediation MUST NOT run automatically — absent an explicit
+request, the default is warn-only.
 
 If validation fails, surface the failure to the adopter rather than silently
 leaving `config.yaml` pointed at a broken schema — but do not revert

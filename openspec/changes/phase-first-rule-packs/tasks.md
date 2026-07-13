@@ -25,10 +25,10 @@
 
 ## 4. Update the skill's copy + report + remediation behavior
 
-- [ ] 4.1 `skills/adopt-openspec/SKILL.md` Step 5: keep the plain directory copy of `core` into `schemas/<name>/rules/core/`, preserving the `modeling/` and `implementation/` subfolders (no clean-replace needed — unpublished, no flat forks exist).
-- [ ] 4.2 `SKILL.md` asset list + Step 3/4: reflect that `design` references `rules/core/modeling/` while `apply`/`verify` reference the full set.
-- [ ] 4.3 `SKILL.md` Step 6: add the injection-site combination contract — hard-error the structurally-impossible combinations, warn-and-explain the degenerate-but-runnable ones, and surface the classification in the run report.
-- [ ] 4.4 `SKILL.md` Step 6: add the **opt-in remediation** — when a warn is caused by a missing artifact and the adopter explicitly requests a fix (`--fix`/confirm), scaffold the missing artifact (template file + `schema.yaml` entry with the s4d snippet for design/specs; instruction for apply/verify). Never automatic.
+- [x] 4.1 `skills/adopt-openspec/SKILL.md` Step 5: keep the plain directory copy of `core` into `schemas/<name>/rules/core/`, preserving the `modeling/` and `implementation/` subfolders (no clean-replace needed — unpublished, no flat forks exist).
+- [x] 4.2 `SKILL.md` asset list + Step 3/4: reflect that `design` references `rules/core/modeling/` while `apply`/`verify` reference the full set.
+- [x] 4.3 `SKILL.md` Step 6: add the injection-site combination contract — hard-error the structurally-impossible combinations, warn-and-explain the degenerate-but-runnable ones, and surface the classification in the run report.
+- [x] 4.4 `SKILL.md` Step 6: add the **opt-in remediation** — when a warn is caused by a missing artifact and the adopter explicitly requests a fix (`--fix`/confirm), scaffold the missing artifact (template file + `schema.yaml` entry with the s4d snippet for design/specs; instruction for apply/verify). Never automatic.
 
 ## 5. Update docs
 
