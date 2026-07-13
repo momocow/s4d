@@ -1,0 +1,211 @@
+## Context
+
+The `s4d` plugin forks an adopter's OpenSpec base schema and bakes in a DDD layer:
+DDD template sections, copied rule packs (`core` + selected frameworks), and
+rule-injection snippets in the fork's `design`/`specs`/`apply`/`verify`
+instructions. DDD reaches an adopter through those four **injection sites**, each
+optional.
+
+Two structural problems motivate this change:
+
+1. **The design phase never consults the rule packs.** Only the `apply` snippet
+   points at `rules/`. But the `core` pack is dominated by *design-time modeling*
+   rules — `AGG` boundaries/transactions, `ENT`/`VO` classification, `EVT`
+   modeling, `ACL` context map, `LANG` ubiquitous language, `REPO-1`, `SVC-1`,
+   `DEP-2`. Each rule is a modeling statement with a code-level `Check:` attached.
+   The design template restates a subset as prose — a hand-maintained shadow that
+   drifts (the phantom `CORE-*` ids proved it).
+2. **Injection-site combinations are handled silently.** The skill "skips +
+   reports" absent sites but never says whether the resulting combination yields
+   coherent or degenerate DDD, and offers no way to remedy a missing site.
+3. **Verify cannot enforce anything.** The conformance layer is advisory-only, so
+   even a hard invariant (a value object with a setter, a domain file importing a
+   framework) cannot block verify. The adopter wants real enforcement for the
+   rules that warrant it.
+
+Load-bearing fact: rule-pack **copying is unconditional** — packs always land in
+`rules/` regardless of which sites exist. The sites decide *which phase DDD is
+activated in*, not whether rules exist. Historically nothing was a hard gate; this
+change makes verify **severity-gated** so `error`-severity rules block while
+`warn`/`info` stay advisory (D8).
+
+Constraint: the skill must remain deterministic (the CLI goal). This change
+reorganizes static assets, tightens the validator, and adds a severity dimension —
+it adds no model judgment; the one interactive branch (opt-in remediation, D7) is
+an explicit user choice, not inference.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Make the design phase consult the framework-agnostic modeling rules.
+- Reduce the rule context each phase loads (design ≠ everything).
+- Kill the template-shadow drift class by organizing rules so phases reference
+  them directly.
+- Give the four injection sites an explicit two-tier contract (forbid vs warn),
+  with an opt-in path to remedy a missing site.
+- Let verify **enforce** hard invariants via a per-rule severity, while heuristic
+  checks stay advisory.
+- Correct the verify conformance layer's rule-id references.
+
+**Non-Goals:**
+- Per-rule *phase* metadata / tagging (rejected in favor of file-split). Note:
+  per-rule *severity* IS added (D8) — it governs enforcement, not phase routing.
+- Phase-splitting the framework packs (they stay flat; they are
+  implementation-oriented).
+- Changing any rule's normative *content* (relocation + a severity annotation only).
+- Building the preflight validator / CLI (future direction; this change only
+  surfaces classification in the skill's Step 6 report and defines the `--fix` flag
+  semantics without building the CLI).
+- Removing rules an adopter deselects (pruning remains out of scope, as today).
+- A standalone static-analysis engine — enforcement rides the existing verify-phase
+  checks + reviewer/subagent judgment.
+
+## Decisions
+
+### D1: Two-tier injection-site combination contract
+- **Choice:** classify combinations into (a) **hard error** — injection is
+  structurally impossible: no artifact-by-id model, an instruction field that is
+  not a block scalar, or none of the four sites present; and (b) **warn + explain
+  consequence** — injectable but degenerate: e.g. `design` without `specs`
+  (glossary orphaned, `LANG-1` inert), or any authoring site without `apply`
+  (rules copied but never activated in code).
+- **Rationale:** forbid only what we cannot correctly execute; the adopter owns
+  their base schema, so we don't refuse to run because their base lacks (say) a
+  `verify` artifact — we report the reduced reach and let them decide.
+- **Alternatives considered:** *forbid degenerate combos* (rejected — overrides
+  the adopter's schema choice); *warn on everything including the impossible*
+  (rejected — a structurally impossible injection should fail loudly, not warn).
+
+### D2: Wire the design phase to rules via file-split, not per-rule tagging
+- **Choice:** organize rule files so each phase's instruction points at just the
+  files it needs — "files are the tag."
+- **Rationale:** avoids adding metadata to ~30 rules and a validator dimension to
+  enforce it; reduces the context each phase loads.
+- **Alternatives considered:** *minimal — point `design` at all packs like `apply`*
+  (rejected — design would load implementation-mechanics noise); *per-rule phase
+  tags rendered into subsets* (rejected — heavier, touches every rule, needs new
+  validation).
+
+### D3: Phase-first folder layout
+- **Choice:**
+  - `rules/core/modeling/` (design + apply + verify): `language.md` (LANG-1..3,
+    ACL-1), `tactical.md` (ENT-1,2, VO-1..4, SVC-1), `aggregates.md`
+    (AGG-1,2,3,5,6,7), `events.md` (EVT-1,2,4,5), `repositories.md` (REPO-1),
+    `coupling.md` (DEP-2).
+  - `rules/core/implementation/` (apply + verify only): `layering.md` (DEP-1,
+    REPO-2), `behavior.md` (CQS-1,2,3, EVT-3, AGG-4).
+- **Rationale:** delivers real design-context reduction; draws the DDD line —
+  framework-agnostic modeling at design, vendor/impl specifics at implementation.
+- **Alternatives considered:** *concept-cohesive files mapped to a phase* (rejected
+  — keeps concepts whole but barely shrinks design context, since almost every
+  concept is design-relevant; only `CQS`-type mechanics would be excluded).
+
+### D4: Recursive rule discovery in the validator
+- **Choice:** change `assets/validate_rules.py` to discover core rule files
+  recursively (its current `glob("*.md")` is non-recursive and would find nothing
+  once rules are nested).
+- **Rationale:** required by D3; framework packs stay flat and keep validating.
+- **Alternatives considered:** *enumerate the two subfolders explicitly* (rejected
+  — brittle; recursion generalizes to any future grouping).
+
+### D5: Design reads core modeling only; framework packs stay flat
+- **Choice:** the `design` instruction references `rules/core/modeling/` only;
+  `apply`/`verify` reference modeling + implementation + each framework pack.
+- **Rationale:** design is framework-agnostic; framework packs are
+  implementation-oriented, so they belong at apply/verify, keeping design context
+  minimal and vendor-neutral.
+
+### D6: Correct the verify conformance rule ids in-spec
+- **Choice:** replace `CORE-7`→`DEP-1`, `CORE-2`→`VO-2`, and the `CORE-*`/`NEST-*`
+  scheme with bare core ids + `NEST:*` in `ddd-conformance-verify`.
+- **Rationale:** the spec is the SSoT and still carries the same phantom ids the
+  snippet bug-fix corrected; leaving it stale re-introduces drift.
+
+### D7: Opt-in remediation for a missing injection site
+- **Choice:** when a warn-tier consequence is caused by a *missing artifact*, the
+  skill offers to scaffold it — but only on explicit request (interactive confirm
+  or a `--fix` flag). Scaffolding a `design`/`specs` artifact creates the template
+  file with the s4d DDD marker section and registers the artifact in `schema.yaml`
+  with an instruction carrying the s4d snippet; `apply`/`verify` get the
+  instruction. Never automatic.
+- **Rationale:** a warning the adopter can't act on is a dead end; giving them a
+  one-command fix closes the loop. Gating on explicit request preserves the
+  principle that the adopter owns their schema — s4d does not silently add a
+  workflow phase they didn't choose.
+- **Consequence (recorded):** this shifts s4d from *"inject into existing sites"*
+  to *"optionally complete missing sites."* Determinism is preserved — remediation
+  is an explicit user-selected branch, not inference.
+- **Alternatives considered:** *auto-scaffold whenever a site is missing* (rejected
+  — imposes structure the adopter may not want); *warn only, no fix* (rejected — the
+  feedback that motivated D7).
+
+### D8: Per-rule severity + severity-gated verify enforcement
+- **Choice:** every rule (core and framework) declares a required
+  `Severity: error | warn | info`. Verify becomes severity-gated: a detected
+  `error`-severity violation **blocks** verify; `warn`/`info` are advisory.
+  `validate_rules.py` validates that every rule declares a value from the allowed
+  set. Detection = the existing cheap checks + verify-phase reviewer/subagent
+  judgment.
+- **Rationale:** the adopter wants verify to actually enforce hard invariants;
+  severity lets each rule declare its own enforceability so heuristic checks don't
+  block legitimate work.
+- **Assignment policy (reviewable during implementation):**
+  - `error` — hard-MUST invariants with a low-false-positive automated check:
+    `VO-2` (VO setter), `DEP-1` (framework import in domain), `EVT-2` (event
+    setter), `REPO-2` (concrete repo in domain), `AGG-6` (direct aggregate ref).
+  - `warn` — heuristic checks with false-positive potential: `DEP-2`, `AGG-4`,
+    `LANG-2`, `AGG-5`, `ENT-2`/`AGG-3`/`VO-3` (constructor-guard heuristics),
+    `CQS-1`, `CQS-3`, `EVT-5`.
+  - `info` — no automated check, checklist-only for human/agent review: `ENT-1`,
+    `VO-1`, `VO-4`, `AGG-1`, `AGG-2`, `AGG-7`, `EVT-1`, `EVT-3`, `EVT-4`, `LANG-1`,
+    `LANG-3`, `SVC-1`, `REPO-1`, `CQS-2`.
+- **Alternatives considered:** *keep verify advisory* (rejected — the feedback);
+  *block on every check* (rejected — heuristics would false-positive and block real
+  work).
+
+## Risks / Trade-offs
+
+- [Trade-off] Phase-first split **fragments a few concepts** across folders
+  (`AGG-4` → `behavior.md`, `EVT-3` → `behavior.md`, `DEP-1`/`REPO-2` →
+  `layering.md`), so a concept is no longer in one file. → Accepted: ids stay
+  stable and unique; `Refines:` targets resolve against the *combined* id set
+  regardless of file, so cross-file refinement still validates.
+- [Risk] **Enforcement false positives.** A `warn`-worthy heuristic promoted to
+  `error` would block legitimate work at verify. → Mitigation: reserve `error` for
+  hard-MUST invariants with low-false-positive checks (D8 policy); everything
+  uncertain stays `warn`/`info`. `error` is conservative by default.
+- [Risk] **Snippet coupling** with the item-1 bug-fix commit — this change rewrites
+  the same `apply`/`verify` snippets. → Mitigation: this change owns the final
+  snippet text; the bug-fix stands alone if this change stalls.
+- [Trade-off] Opt-in remediation (D7) lets s4d add a workflow phase to the
+  adopter's schema. → Accepted: gated on explicit request; default is warn-only, so
+  s4d never imposes structure silently.
+- [Trade-off] Validator recursion also makes framework-pack discovery recursive.
+  → Accepted: packs are flat today; recursion is a strict superset.
+
+## Migration Plan
+
+No deployment / API / DB impact — this is a plugin asset reorganization.
+
+1. Relocate core rule content into `modeling/` + `implementation/` (content
+   unchanged) and add a `Severity` to each rule; delete the old flat files.
+2. Make the validator recursive and add severity validation; confirm it prints `ok`.
+3. Update the three instruction snippets for per-phase referencing (verify snippet
+   becomes severity-gated).
+4. Update `SKILL.md` (asset list; Step 6 combination report + opt-in remediation)
+   and `CLAUDE.md` (layout + rule format with `Severity`).
+5. Update the affected capability specs.
+
+Since the plugin is unpublished with no existing adopter forks, there is **no
+flat→nested migration** — a plain overwrite copy of the stable layout suffices.
+
+**Rollback:** revert the change; the flat layout, prior snippets, and advisory-only
+verify return. Rule ids/content are unchanged, so no adopter data migration.
+
+## Open Questions
+
+- The D8 severity assignment is a starting policy — which rules are `error` vs
+  `warn` warrants a review pass during implementation (esp. whether any modeling
+  rule without an automated check should ever be `error`).
+- Do we ever phase-split framework packs, or keep them flat indefinitely?
+  (Deferred — flat for now.)
