@@ -15,7 +15,7 @@ advisory — reported without blocking. "Detected" means the rule's cheap automa
 check fired, or the verify reviewer/subagent judged the rule violated. The section
 MUST NOT block on any rule whose severity is `warn` or `info`.
 
-#### Scenario: Checklist reflects active rules with severities
+#### Scenario: Checklist reflects active rules
 - **WHEN** `core` + `nestjs` are active and verify runs
 - **THEN** the conformance section lists the active bare core ids (from modeling
   and implementation) and the `NEST:*` pack ids as a checklist, each annotated with
