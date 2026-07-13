@@ -69,14 +69,20 @@ Preserve the `<!-- Rule entry format: … -->` doc comment (currently atop `aggr
 | EVT-3 | `lifecycle.md` | `implementation/behavior.md` |
 | AGG-4 | `aggregates.md` | `implementation/behavior.md` |
 
-- [ ] **Step 4b: Add a `Severity` to every relocated rule**
+- [ ] **Step 4b: Fix the VO-3 check gap, then add a `Severity` to every rule**
 
-Insert a `- **Severity:** <value>` line into each rule block (place it just after the `- **Rule:**` line). Assign per the D8 policy:
+First, add the missing `- **Check:**` to `VO-3` (it lacks one; its siblings `ENT-2`/`AGG-3` have the parallel guard check):
 
 ```
-error : VO-2, DEP-1, EVT-2, REPO-2, AGG-6
-warn  : DEP-2, AGG-4, LANG-2, AGG-5, ENT-2, AGG-3, VO-3, CQS-1, CQS-3, EVT-5
-info  : ENT-1, VO-1, VO-4, AGG-1, AGG-2, AGG-7, EVT-1, EVT-3, EVT-4, LANG-1, LANG-3, SVC-1, REPO-1, CQS-2
+- **Check:** a value-object constructor or factory that assigns its fields with no validation guard → warn
+```
+
+Then insert a `- **Severity:** <value>` line into each rule block (place it just after the `- **Rule:**` line). Assign per the reviewed D8 policy:
+
+```
+error : VO-2, EVT-2, DEP-1, REPO-2, AGG-6
+warn  : AGG-5, ENT-2, AGG-3, AGG-4, SVC-1, EVT-5, LANG-1, LANG-2, DEP-2, ACL-1, CQS-1, CQS-3, VO-3
+info  : ENT-1, VO-1, VO-4, AGG-1, AGG-2, AGG-7, REPO-1, EVT-1, EVT-3, EVT-4, LANG-3, CQS-2
 ```
 
 Verify every one of the 30 core rules now has exactly one `Severity:` line:

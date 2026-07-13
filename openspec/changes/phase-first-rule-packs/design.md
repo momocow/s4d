@@ -52,7 +52,10 @@ an explicit user choice, not inference.
   per-rule *severity* IS added (D8) — it governs enforcement, not phase routing.
 - Phase-splitting the framework packs (they stay flat; they are
   implementation-oriented).
-- Changing any rule's normative *content* (relocation + a severity annotation only).
+- Changing any rule's normative *content* — the MUST/SHALL clauses are untouched.
+  (Per-rule changes are limited to relocation, a `Severity` annotation, and one
+  added `Check:` on `VO-3` to match its `ENT-2`/`AGG-3` siblings — a non-normative
+  detection signal.)
 - Building the preflight validator / CLI (future direction; this change only
   surfaces classification in the skill's Step 6 report and defines the `--fix` flag
   semantics without building the CLI).
@@ -149,16 +152,29 @@ an explicit user choice, not inference.
 - **Rationale:** the adopter wants verify to actually enforce hard invariants;
   severity lets each rule declare its own enforceability so heuristic checks don't
   block legitimate work.
-- **Assignment policy (reviewable during implementation):**
-  - `error` — hard-MUST invariants with a low-false-positive automated check:
-    `VO-2` (VO setter), `DEP-1` (framework import in domain), `EVT-2` (event
-    setter), `REPO-2` (concrete repo in domain), `AGG-6` (direct aggregate ref).
-  - `warn` — heuristic checks with false-positive potential: `DEP-2`, `AGG-4`,
-    `LANG-2`, `AGG-5`, `ENT-2`/`AGG-3`/`VO-3` (constructor-guard heuristics),
-    `CQS-1`, `CQS-3`, `EVT-5`.
-  - `info` — no automated check, checklist-only for human/agent review: `ENT-1`,
-    `VO-1`, `VO-4`, `AGG-1`, `AGG-2`, `AGG-7`, `EVT-1`, `EVT-3`, `EVT-4`, `LANG-1`,
-    `LANG-3`, `SVC-1`, `REPO-1`, `CQS-2`.
+- **Severity ≠ importance.** Severity encodes *enforceability / detection tier*,
+  not how important a rule is (importance lives in the rule's MUST/SHALL wording).
+  The `warn`/`info` line follows the rule's `Check:` — a rule with an automated
+  check is `warn`, one without is `info`; both are advisory (non-blocking). Only
+  `error` blocks.
+- **Assignment (reviewed — covers all 30 core rules):**
+  - `error` (blocks verify) — hard-MUST invariants with a reliable check: `VO-2`
+    (VO setter), `EVT-2` (event setter), `DEP-1` (framework import in domain),
+    `REPO-2` (concrete repo in domain), `AGG-6` (aggregate held by object reference
+    rather than id). Caveat: `AGG-6` fires reliably only when the verify
+    reviewer/subagent knows which types are aggregate roots — acceptable here
+    because detection includes reviewer judgment, not pure static analysis.
+  - `warn` (advisory, has a check): `AGG-5`, `ENT-2`, `AGG-3`, `AGG-4`, `SVC-1`,
+    `EVT-5`, `LANG-1`, `LANG-2`, `DEP-2`, `ACL-1`, `CQS-1`, `CQS-3`, `VO-3`.
+  - `info` (advisory, no check — checklist-only): `ENT-1`, `VO-1`, `VO-4`,
+    `AGG-1`, `AGG-2`, `AGG-7`, `REPO-1`, `EVT-1`, `EVT-3`, `EVT-4`, `LANG-3`,
+    `CQS-2`.
+- **Rule-pack gap fixed in passing:** `VO-3` (value objects validate on
+  construction) shipped with no `Check:`, unlike its siblings `ENT-2`/`AGG-3`
+  (same always-valid invariant for entities/aggregates). This change adds the
+  parallel check — *a value-object constructor/factory that assigns fields with no
+  validation guard → warn* — which is a non-normative detection signal (the MUST
+  clause is unchanged) and moves `VO-3` from `info` to `warn`.
 - **Alternatives considered:** *keep verify advisory* (rejected — the feedback);
   *block on every check* (rejected — heuristics would false-positive and block real
   work).

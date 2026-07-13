@@ -3,10 +3,11 @@
 - [ ] 1.1 Create `assets/rules/core/modeling/` and `assets/rules/core/implementation/`.
 - [ ] 1.2 Write `modeling/language.md` (LANG-1, LANG-2, LANG-3, ACL-1), `modeling/tactical.md` (ENT-1, ENT-2, VO-1, VO-2, VO-3, VO-4, SVC-1), `modeling/aggregates.md` (AGG-1, AGG-2, AGG-3, AGG-5, AGG-6, AGG-7), `modeling/events.md` (EVT-1, EVT-2, EVT-4, EVT-5), `modeling/repositories.md` (REPO-1), `modeling/coupling.md` (DEP-2) — copying rule text verbatim from the current files.
 - [ ] 1.3 Write `implementation/layering.md` (DEP-1, REPO-2) and `implementation/behavior.md` (CQS-1, CQS-2, CQS-3, EVT-3, AGG-4) — verbatim.
-- [ ] 1.4 Add a required `- **Severity:** error | warn | info` line to **every** rule per the D8 assignment policy in design.md (error: VO-2, DEP-1, EVT-2, REPO-2, AGG-6; warn: DEP-2, AGG-4, LANG-2, AGG-5, ENT-2, AGG-3, VO-3, CQS-1, CQS-3, EVT-5; info: the remainder). This is the only wording change to a rule.
-- [ ] 1.5 Update the rule-entry-format doc comment (currently atop `aggregates.md`; preserve it at the top of `modeling/aggregates.md`) to document the required `Severity` field.
-- [ ] 1.6 Delete the old flat files: `assets/rules/core/{design,model,aggregates,lifecycle}.md`.
-- [ ] 1.7 Verify all 30 ids are present exactly once across the new tree, each with exactly one added `Severity` line and no other wording change (diff extracted id set against pre-change; grep that every rule has a `Severity:` from the allowed set).
+- [ ] 1.4 Add the missing `- **Check:**` to `VO-3` to match `ENT-2`/`AGG-3`: *a value-object constructor or factory that assigns its fields with no validation guard → warn* (non-normative signal; MUST clause unchanged).
+- [ ] 1.5 Add a required `- **Severity:** error | warn | info` line to **every** rule (30) per the reviewed D8 assignment in design.md — error: VO-2, EVT-2, DEP-1, REPO-2, AGG-6; warn: AGG-5, ENT-2, AGG-3, AGG-4, SVC-1, EVT-5, LANG-1, LANG-2, DEP-2, ACL-1, CQS-1, CQS-3, VO-3; info: ENT-1, VO-1, VO-4, AGG-1, AGG-2, AGG-7, REPO-1, EVT-1, EVT-3, EVT-4, LANG-3, CQS-2.
+- [ ] 1.6 Update the rule-entry-format doc comment (currently atop `aggregates.md`; preserve it at the top of `modeling/aggregates.md`) to document the required `Severity` field.
+- [ ] 1.7 Delete the old flat files: `assets/rules/core/{design,model,aggregates,lifecycle}.md`.
+- [ ] 1.8 Verify all 30 ids are present exactly once across the new tree, each with exactly one added `Severity` line and no other wording change beyond the VO-3 `Check:` (diff extracted id set against pre-change; grep that every rule has a `Severity:` from the allowed set).
 
 ## 2. Make rule discovery recursive + validate severity
 
