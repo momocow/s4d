@@ -19,9 +19,9 @@
 
 ## 3. Update instruction snippets for per-phase referencing
 
-- [ ] 3.1 `assets/instructions/design.snippet.md`: instruct the author to read `rules/core/modeling/*.md` (framework-agnostic modeling rules), aligning names with the `## Ubiquitous Language` glossary. (Fixes "design never consults rules.")
-- [ ] 3.2 `assets/instructions/apply.snippet.md`: reference `rules/core/modeling/*.md` + `rules/core/implementation/*.md` + each framework pack `rules/<pack>/*.md`.
-- [ ] 3.3 `assets/instructions/verify.snippet.md`: render every active rule id (with its severity) across modeling + implementation + selected packs; make it **severity-gated** — `error`-severity violations block verify, `warn`/`info` are advisory; keep the corrected `DEP-1` / `VO-2` ids.
+- [x] 3.1 `assets/instructions/design.snippet.md`: instruct the author to read `rules/core/modeling/*.md` (framework-agnostic modeling rules), aligning names with the `## Ubiquitous Language` glossary. (Fixes "design never consults rules.")
+- [x] 3.2 `assets/instructions/apply.snippet.md`: reference `rules/core/modeling/*.md` + `rules/core/implementation/*.md` + each framework pack `rules/<pack>/*.md`.
+- [x] 3.3 `assets/instructions/verify.snippet.md`: render every active rule id (with its severity) across modeling + implementation + selected packs; make it **severity-gated** — `error`-severity violations block verify, `warn`/`info` are advisory; keep the corrected `DEP-1` / `VO-2` ids.
 
 ## 4. Update the skill's copy + report + remediation behavior
 
